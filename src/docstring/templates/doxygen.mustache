@@ -1,0 +1,32 @@
+{{! Doxygen Docstring Template }}
+!
+@brief {{summaryPlaceholder}}
+
+{{extendedSummaryPlaceholder}}
+{{#parametersExist}}
+
+{{#args}}
+@param {{var}}{{^omitType}} ({{typePlaceholder}}){{/omitType}}: {{descriptionPlaceholder}}
+{{/args}}
+{{#kwargs}}
+@param {{var}} ({{^omitType}}{{typePlaceholder}}, {{/omitType}}optional): {{descriptionPlaceholder}}. Defaults to {{&default}}.
+{{/kwargs}}
+{{/parametersExist}}
+{{#returnsExist}}
+
+{{#returns}}
+@return{{^omitType}} ({{typePlaceholder}}){{/omitType}}: {{descriptionPlaceholder}}
+{{/returns}}
+{{/returnsExist}}
+{{#exceptionsExist}}
+
+{{#exceptions}}
+@exception {{type}}: {{descriptionPlaceholder}}
+{{/exceptions}}
+{{/exceptionsExist}}
+{{#yieldsExist}}
+
+{{#yields}}
+@returns{{^omitType}} {{typePlaceholder}}{{/omitType}}: {{descriptionPlaceholder}}
+{{/yields}}
+{{/yieldsExist}}

@@ -1,0 +1,35 @@
+{{! Google Docstring Template }}
+{{summaryPlaceholder}}
+
+{{extendedSummaryPlaceholder}}
+{{#parametersExist}}
+
+Args:
+{{#args}}
+    {{var}}{{^omitType}} ({{typePlaceholder}}){{/omitType}}: {{descriptionPlaceholder}}
+{{/args}}
+{{#kwargs}}
+    {{var}} ({{^omitType}}{{typePlaceholder}}, {{/omitType}}optional): {{descriptionPlaceholder}}. Defaults to {{&default}}.
+{{/kwargs}}
+{{/parametersExist}}
+{{#returnsExist}}
+
+Returns:
+{{#returns}}
+    {{^omitType}}{{typePlaceholder}}: {{/omitType}}{{descriptionPlaceholder}}
+{{/returns}}
+{{/returnsExist}}
+{{#yieldsExist}}
+
+Yields:
+{{#yields}}
+    {{^omitType}}{{typePlaceholder}}: {{/omitType}}{{descriptionPlaceholder}}
+{{/yields}}
+{{/yieldsExist}}
+{{#exceptionsExist}}
+
+Raises:
+{{#exceptions}}
+    {{type}}: {{descriptionPlaceholder}}
+{{/exceptions}}
+{{/exceptionsExist}}

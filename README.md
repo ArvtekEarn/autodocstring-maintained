@@ -1,0 +1,155 @@
+# autoDocstring (Maintained): VS Code Python Docstring Generator
+
+Type `"""` and press Enter under a `def` or `class` (or at the top of a file): get a docstring in the Google,
+NumPy, Sphinx, Doxygen, DocBlockr or PEP 257 format, with parameters, types, defaults, raised exceptions and returns.
+
+This is a maintained fork of [autoDocstring](https://github.com/NilsJPWerner/autoDocstring) by Nils Werner
+(MIT), whose last release (0.6.1) dates from February 2022. It reads the same `autoDocstring.*` settings, so
+your configuration and custom templates keep working. Disable the original to avoid two suggestions.
+
+![Auto Generate Docstrings](images/demo.gif)
+
+## New in 1.0 (maintained fork)
+
+-   **Class docstrings** document the `__init__` parameters (not the base classes) ([#27](https://github.com/NilsJPWerner/autoDocstring/issues/27), [#246](https://github.com/NilsJPWerner/autoDocstring/issues/246))
+-   **Dataclasses, attrs, pydantic, NamedTuple**: class fields become parameters ([#170](https://github.com/NilsJPWerner/autoDocstring/issues/170))
+-   **Module docstrings** at the top of a file, not indented ([#152](https://github.com/NilsJPWerner/autoDocstring/issues/152), [#257](https://github.com/NilsJPWerner/autoDocstring/issues/257))
+-   **Update Docstring** command: refresh a docstring after changing the signature; your summary, descriptions,
+    Returns text and extra sections (Examples, Notes) are kept, new parameters added, removed ones dropped
+    ([#28](https://github.com/NilsJPWerner/autoDocstring/issues/28), [#255](https://github.com/NilsJPWerner/autoDocstring/issues/255), [#177](https://github.com/NilsJPWerner/autoDocstring/issues/177))
+-   **`autoDocstring.omitHintedTypes`**: leave out types already written as type hints ([#121](https://github.com/NilsJPWerner/autoDocstring/issues/121))
+-   Works when the function body contains another triple-quoted string, e.g. an SQL query ([#311](https://github.com/NilsJPWerner/autoDocstring/issues/311), [#238](https://github.com/NilsJPWerner/autoDocstring/issues/238))
+-   Correct indentation with aligned continuation lines ([#315](https://github.com/NilsJPWerner/autoDocstring/issues/315)); no stray docstring between statements ([#317](https://github.com/NilsJPWerner/autoDocstring/issues/317))
+-   Return types with nested forward references or quotes, multi-line `Literal[...]` ([#248](https://github.com/NilsJPWerner/autoDocstring/issues/248), [#287](https://github.com/NilsJPWerner/autoDocstring/issues/287))
+-   Non-ASCII parameter names ([#233](https://github.com/NilsJPWerner/autoDocstring/issues/233)), `def`/`class` inside default strings ([#190](https://github.com/NilsJPWerner/autoDocstring/issues/190)), `/` and `*` markers ([#262](https://github.com/NilsJPWerner/autoDocstring/issues/262))
+-   Google format: Returns before Raises, as in the Google style guide ([#244](https://github.com/NilsJPWerner/autoDocstring/issues/244))
+-   `generateDocstringOnEnter` is honoured ([#316](https://github.com/NilsJPWerner/autoDocstring/issues/316)); `customTemplatePath` accepts `~`, `${workspaceFolder}`, `${userHome}`, `${env:NAME}` ([#301](https://github.com/NilsJPWerner/autoDocstring/issues/301))
+-   Generate Docstring also works with the cursor on the `def` line
+-   Unreleased upstream work included: Doxygen format, no HTML escaping
+-   Bundled (no runtime dependencies), 188 unit tests, end-to-end tests in VS Code
+
+## Docstring Formats
+
+To turn off type generation in docstrings use the `-notypes` template of the desired format. The docBlockr format is a typed version of PEP0257.
+
+-   [docBlockr](docs/docblockr.md)
+-   [doxygen](docs/doxygen.md)
+-   [google](docs/google.md)
+-   [numpy](docs/numpy.md)
+-   [one-line-sphinx](docs/one-line-sphinx.md)
+-   [pep257](docs/pep257.md)
+-   [sphinx](docs/sphinx.md)
+
+## Usage
+
+Put the cursor on the line directly below the definition (or on the `def` line), or at the top of a file
+for a module docstring.
+
+-   Press enter after opening docstring with triple quotes (configurable `"""` or `'''`)
+-   Keyboard shortcut: `ctrl+shift+2` or `cmd+shift+2` for mac (command `autoDocstringMaintained.generateDocstring`;
+    the original `autoDocstring.generateDocstring` id also works when the original extension is not installed)
+-   Command: `autoDocstring: Generate Docstring`, right click menu: `Generate Docstring`
+-   Update an existing docstring: `autoDocstring: Update Docstring (keep descriptions)`, `ctrl+shift+alt+2`
+
+## Extension Settings
+
+This extension contributes the following settings:
+
+-   `autoDocstring.docstringFormat`: Switch between different docstring formats
+-   `autoDocstring.customTemplatePath`: Path to a custom docstring template (absolute, relative to the workspace folder, or with `~`, `${workspaceFolder}`, `${env:NAME}`)
+-   `autoDocstring.generateDocstringOnEnter`: Generate the docstring on pressing enter after opening docstring
+-   `autoDocstring.includeExtendedSummary`: Include extended summary section in docstring
+-   `autoDocstring.includeName`: Include function name at the start of docstring
+-   `autoDocstring.startOnNewLine`: New line before summary placeholder
+-   `autoDocstring.guessTypes`: Infer types from type hints, default values and variable names
+-   `autoDocstring.omitHintedTypes`: Leave out types already given as type hints in the signature
+-   `autoDocstring.quoteStyle`: The style of quotes for docstrings
+
+## Custom Docstring Templates
+
+This extension now supports custom templates. The extension uses the [mustache.js](https://github.com/janl/mustache.js/) templating engine. To use a custom template create a .mustache file and specify its path using the `customTemplatePath` configuration. View the included google docstring [template](src/docstring/templates/google.mustache) for a usage example. The following tags are available for use in custom templates.
+
+### Variables
+
+```
+{{name}}                        - name of the function
+{{summaryPlaceholder}}          - _summary_ placeholder
+{{extendedSummaryPlaceholder}}  - [extended_summary] placeholder
+```
+
+### Sections
+
+```
+{{#args}}                       - iterate over function arguments
+    {{var}}                     - variable name
+    {{typePlaceholder}}         - _type_ or guessed type  placeholder
+    {{descriptionPlaceholder}}  - _description_ placeholder
+{{/args}}
+
+{{#kwargs}}                     - iterate over function kwargs
+    {{var}}                     - variable name
+    {{typePlaceholder}}         - _type_ or guessed type placeholder
+    {{&default}}                - default value (& unescapes the variable)
+    {{descriptionPlaceholder}}  - _description_ placeholder
+{{/kwargs}}
+
+{{#exceptions}}                 - iterate over exceptions
+    {{type}}                    - exception type
+    {{descriptionPlaceholder}}  - _description_ placeholder
+{{/exceptions}}
+
+{{#yields}}                     - iterate over yields
+    {{typePlaceholder}}         - _type_ placeholder
+    {{descriptionPlaceholder}}  - _description_ placeholder
+{{/yields}}
+
+{{#returns}}                    - iterate over returns
+    {{typePlaceholder}}         - _type_ placeholder
+    {{descriptionPlaceholder}}  - _description_ placeholder
+{{/returns}}
+```
+
+### Additional Sections
+
+```
+{{#argsExist}}          - display contents if args exist
+{{/argsExist}}
+
+{{#kwargsExist}}        - display contents if kwargs exist
+{{/kwargsExist}}
+
+{{#parametersExist}}    - display contents if args or kwargs exist
+{{/parametersExist}}
+
+{{#exceptionsExist}}    - display contents if exceptions exist
+{{/exceptionsExist}}
+
+{{#yieldsExist}}        - display contents if returns exist
+{{/yieldsExist}}
+
+{{#returnsExist}}       - display contents if returns exist
+{{/returnsExist}}
+
+{{#placeholder}}        - makes contents a placeholder
+{{/placeholder}}
+```
+
+## Changelog
+
+Check the [CHANGELOG.md](CHANGELOG.md) for any version changes.
+
+## Reporting issues
+
+Report any issues on the github [issues](https://github.com/NilsJPWerner/autoDocstring/issues) page. Follow the template and add as much information as possible.
+
+## Contributing
+
+The source code for this extension is hosted on [GitHub](https://github.com/NilsJPWerner/autoDocstring). Contributions, pull requests, suggestions, and bug reports are greatly appreciated.
+
+-   Post any issues and suggestions to the github [issues page](https://github.com/NilsJPWerner/autoDocstring/issues). Add the `feature request` tag to any feature requests or suggestions.
+-   To contribute, fork the project and then create a pull request back to master. Please update the README if you make any noticeable feature changes.
+-   There is no official contribution guide or code of conduct yet, but please follow the standard open source norms and be respectful in any comments you make.
+
+## License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details

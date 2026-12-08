@@ -1,0 +1,44 @@
+{{! Numpy Docstring Template }}
+{{summaryPlaceholder}}
+
+{{extendedSummaryPlaceholder}}
+{{#parametersExist}}
+
+Parameters
+----------
+{{#args}}
+{{var}}{{^omitType}} : {{typePlaceholder}}{{/omitType}}
+    {{descriptionPlaceholder}}
+{{/args}}
+{{#kwargs}}
+{{var}} : {{^omitType}}{{typePlaceholder}}, {{/omitType}}optional
+    {{descriptionPlaceholder}}, by default {{&default}}
+{{/kwargs}}
+{{/parametersExist}}
+{{#returnsExist}}
+
+Returns
+-------
+{{#returns}}
+{{^omitType}}{{typePlaceholder}}
+{{/omitType}}    {{descriptionPlaceholder}}
+{{/returns}}
+{{/returnsExist}}
+{{#yieldsExist}}
+
+Yields
+------
+{{#yields}}
+{{^omitType}}{{typePlaceholder}}
+{{/omitType}}    {{descriptionPlaceholder}}
+{{/yields}}
+{{/yieldsExist}}
+{{#exceptionsExist}}
+
+Raises
+------
+{{#exceptions}}
+{{type}}
+    {{descriptionPlaceholder}}
+{{/exceptions}}
+{{/exceptionsExist}}

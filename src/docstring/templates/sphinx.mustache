@@ -1,0 +1,32 @@
+{{! Sphinx Docstring Template }}
+{{summaryPlaceholder}}
+
+{{extendedSummaryPlaceholder}}
+
+{{#args}}
+:param {{var}}: {{descriptionPlaceholder}}
+{{^omitType}}
+:type {{var}}: {{typePlaceholder}}
+{{/omitType}}
+{{/args}}
+{{#kwargs}}
+:param {{var}}: {{descriptionPlaceholder}}, defaults to {{&default}}
+{{^omitType}}
+:type {{var}}: {{typePlaceholder}}, optional
+{{/omitType}}
+{{/kwargs}}
+{{#exceptions}}
+:raises {{type}}: {{descriptionPlaceholder}}
+{{/exceptions}}
+{{#returns}}
+:return: {{descriptionPlaceholder}}
+{{^omitType}}
+:rtype: {{typePlaceholder}}
+{{/omitType}}
+{{/returns}}
+{{#yields}}
+:yield: {{descriptionPlaceholder}}
+{{^omitType}}
+:rtype: {{typePlaceholder}}
+{{/omitType}}
+{{/yields}}

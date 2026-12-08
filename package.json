@@ -1,0 +1,210 @@
+{
+    "name": "autodocstring-maintained",
+    "displayName": "autoDocstring (Maintained) - Python Docstring Generator",
+    "description": "Type \"\"\" and Enter under a Python def or class: get a Google, NumPy, Sphinx or Doxygen docstring. Maintained fork of autoDocstring: class, dataclass and module docstrings, update an existing docstring, types from hints. Reads your autoDocstring settings.",
+    "version": "1.0.0",
+    "publisher": "arvtekearn",
+    "license": "MIT",
+    "icon": "images/icon.png",
+    "extensionKind": [
+        "workspace"
+    ],
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/ArvtekEarn/autodocstring-maintained"
+    },
+    "bugs": {
+        "url": "https://github.com/ArvtekEarn/autodocstring-maintained/issues"
+    },
+    "categories": [
+        "Snippets",
+        "Formatters",
+        "Programming Languages"
+    ],
+    "keywords": [
+        "python",
+        "docstring",
+        "generator",
+        "autodocstring",
+        "documentation",
+        "google",
+        "numpy",
+        "sphinx",
+        "doxygen",
+        "dataclass",
+        "maintained"
+    ],
+    "galleryBanner": {},
+    "engines": {
+        "vscode": "^1.75.0"
+    },
+    "activationEvents": [
+        "onLanguage:python",
+        "onLanguage:starlark"
+    ],
+    "main": "./dist/extension.js",
+    "contributes": {
+        "commands": [
+            {
+                "command": "autoDocstringMaintained.generateDocstring",
+                "title": "Generate Docstring",
+                "category": "autoDocstring"
+            },
+            {
+                "command": "autoDocstringMaintained.updateDocstring",
+                "title": "Update Docstring (keep descriptions)",
+                "category": "autoDocstring"
+            }
+        ],
+        "keybindings": [
+            {
+                "command": "autoDocstringMaintained.generateDocstring",
+                "key": "ctrl+shift+2",
+                "mac": "cmd+shift+2",
+                "when": "editorTextFocus && editorLangId =~ /^(python|starlark)$/"
+            },
+            {
+                "command": "autoDocstringMaintained.updateDocstring",
+                "key": "ctrl+shift+alt+2",
+                "mac": "cmd+shift+alt+2",
+                "when": "editorTextFocus && editorLangId =~ /^(python|starlark)$/"
+            }
+        ],
+        "menus": {
+            "editor/context": [
+                {
+                    "when": "resourceLangId == python",
+                    "command": "autoDocstringMaintained.generateDocstring",
+                    "group": "1_modification"
+                },
+                {
+                    "when": "resourceLangId == python",
+                    "command": "autoDocstringMaintained.updateDocstring",
+                    "group": "1_modification"
+                }
+            ],
+            "commandPalette": [
+                {
+                    "command": "autoDocstringMaintained.generateDocstring",
+                    "when": "editorLangId =~ /^(python|starlark)$/"
+                },
+                {
+                    "command": "autoDocstringMaintained.updateDocstring",
+                    "when": "editorLangId =~ /^(python|starlark)$/"
+                }
+            ]
+        },
+        "configuration": {
+            "type": "object",
+            "title": "autoDocstring (Maintained)",
+            "properties": {
+                "autoDocstring.docstringFormat": {
+                    "type": "string",
+                    "default": "google",
+                    "enum": [
+                        "docblockr",
+                        "doxygen",
+                        "doxygen-notypes",
+                        "google",
+                        "google-notypes",
+                        "numpy",
+                        "numpy-notypes",
+                        "one-line-sphinx",
+                        "pep257",
+                        "sphinx",
+                        "sphinx-notypes"
+                    ],
+                    "description": "Which docstring format to use."
+                },
+                "autoDocstring.customTemplatePath": {
+                    "type": "string",
+                    "default": "",
+                    "description": "Path to a custom docstring template (overrides docstringFormat). Absolute, relative to the workspace folder, or with ~, ${workspaceFolder}, ${userHome} or ${env:NAME}."
+                },
+                "autoDocstring.generateDocstringOnEnter": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "Offer the docstring when you type the opening quotes (quoteStyle) and press Enter. Off: use the Generate Docstring command only."
+                },
+                "autoDocstring.includeExtendedSummary": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Include [extended_summary] tag"
+                },
+                "autoDocstring.includeName": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Include function names at the start of docstrings"
+                },
+                "autoDocstring.startOnNewLine": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Start docstring on new line"
+                },
+                "autoDocstring.guessTypes": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "Guess the type of parameters and return values"
+                },
+                "autoDocstring.omitHintedTypes": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Leave out types that are already type hints in the signature (PEP 484), e.g. `x: int` gives `x: description` instead of `x (int): description`. Unhinted parameters keep their type."
+                },
+                "autoDocstring.quoteStyle": {
+                    "type": "string",
+                    "default": "\"\"\"",
+                    "enum": [
+                        "\"\"\"",
+                        "'''"
+                    ],
+                    "description": "Style of quote used with generate docstring command"
+                },
+                "autoDocstring.logLevel": {
+                    "type": "string",
+                    "default": "Info",
+                    "enum": [
+                        "None",
+                        "Info",
+                        "Debug"
+                    ],
+                    "scope": "window",
+                    "description": "Output log information"
+                }
+            }
+        }
+    },
+    "scripts": {
+        "vscode:prepublish": "npm run bundle",
+        "lint": "tsc -p ./ --noEmit",
+        "bundle": "esbuild src/extension.ts --bundle --outfile=dist/extension.js --external:vscode --format=cjs --platform=node --target=node18 --minify && node scripts/copy-templates.js",
+        "unit_test": "mocha -r ts-node/register \"src/test/**/*.spec.ts\"",
+        "test": "npm run unit_test",
+        "package": "vsce package --no-dependencies",
+        "e2e": "npm run bundle && node e2e/run.js"
+    },
+    "devDependencies": {
+        "@types/chai": "^4.3.0",
+        "@types/mocha": "^10.0.10",
+        "@types/mustache": "^4.2.5",
+        "@types/node": "^20.19.0",
+        "@types/vscode": "^1.75.0",
+        "@types/stack-trace": "^0.0.29",
+        "@vscode/test-electron": "^2.5.2",
+        "@vscode/vsce": "^3.9.2",
+        "chai": "^4.5.0",
+        "esbuild": "^0.24.2",
+        "mocha": "^10.8.2",
+        "ts-node": "^10.9.2",
+        "typescript": "~5.6.0",
+        "mustache": "^4.2.0",
+        "stack-trace": "^0.0.10",
+        "ts-dedent": "^2.2.0"
+    },
+    "capabilities": {
+        "untrustedWorkspaces": {
+            "supported": true
+        },
+        "virtualWorkspaces": true
+    }
+}

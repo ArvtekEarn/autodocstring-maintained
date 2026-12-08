@@ -1,0 +1,20 @@
+{{! One-line RST Docstring Template }}
+{{summaryPlaceholder}}
+
+{{extendedSummaryPlaceholder}}
+
+{{#args}}
+:param {{^omitType}}{{typePlaceholder}} {{/omitType}}{{var}}: {{descriptionPlaceholder}}
+{{/args}}
+{{#kwargs}}
+:param {{^omitType}}{{typePlaceholder}} {{/omitType}}{{var}}: {{descriptionPlaceholder}}, defaults to {{&default}}
+{{/kwargs}}
+{{#exceptions}}
+:raises {{type}}: {{descriptionPlaceholder}}
+{{/exceptions}}
+{{#returns}}
+:return{{^omitType}} {{typePlaceholder}}{{/omitType}}: {{descriptionPlaceholder}}
+{{/returns}}
+{{#yields}}
+:yield{{^omitType}} {{typePlaceholder}}{{/omitType}}: {{descriptionPlaceholder}}
+{{/yields}}

@@ -1,0 +1,40 @@
+{{! DocBlockr Docstring Template }}
+{{=<% %>=}}
+<%summaryPlaceholder%>
+
+<%extendedSummaryPlaceholder%>
+<%#argsExist%>
+
+Arguments:
+<%#args%>
+    <%var%> <%^omitType%>{<%typePlaceholder%>} <%/omitType%>-- <%descriptionPlaceholder%>
+<%/args%>
+<%/argsExist%>
+<%#kwargsExist%>
+
+Keyword Arguments:
+<%#kwargs%>
+    <%var%> <%^omitType%>{<%typePlaceholder%>} <%/omitType%>-- <%descriptionPlaceholder%> (default: {<%&default%>})
+<%/kwargs%>
+<%/kwargsExist%>
+<%#exceptionsExist%>
+
+Raises:
+<%#exceptions%>
+    <%type%>: <%descriptionPlaceholder%>
+<%/exceptions%>
+<%/exceptionsExist%>
+<%#returnsExist%>
+
+Returns:
+<%#returns%>
+    <%^omitType%><%typePlaceholder%> -- <%/omitType%><%descriptionPlaceholder%>
+<%/returns%>
+<%/returnsExist%>
+<%#yieldsExist%>
+
+Yields:
+<%#yields%>
+    <%^omitType%><%typePlaceholder%> -- <%/omitType%><%descriptionPlaceholder%>
+<%/yields%>
+<%/yieldsExist%>
