@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Python class docstring with __init__ arguments in VS Code (autoDocstring)</title>
+<meta name="description" content="autoDocstring listed base classes as arguments in a class docstring. The maintained fork documents the __init__ parameters (incl. *args and **kwargs) under the class, in Google, NumPy or Sphinx format.">
+<link rel="canonical" href="https://arvtekearn.github.io/autodocstring-maintained/class-docstring-init-args/">
+<meta property="og:type" content="article"><meta property="og:title" content="Python class docstring with __init__ arguments in VS Code (autoDocstring)">
+<meta property="og:description" content="autoDocstring listed base classes as arguments in a class docstring. The maintained fork documents the __init__ parameters (incl. *args and **kwargs) under the class, in Google, NumPy or Sphinx format."><meta property="og:url" content="https://arvtekearn.github.io/autodocstring-maintained/class-docstring-init-args/">
+<style>
+:root{--fg:#1d2330;--mut:#5b6475;--acc:#1e5aa8;--bg:#fff;--code:#f4f5f8;--bd:#e3e6ec}
+@media (prefers-color-scheme:dark){:root{--fg:#e6e8ee;--mut:#9aa3b5;--acc:#6ea8ff;--bg:#12151c;--code:#1c212b;--bd:#2a303c}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--fg);background:var(--bg)}
+header,main,footer{max-width:820px;margin:0 auto;padding:0 20px}
+header{padding-top:18px;padding-bottom:6px;border-bottom:1px solid var(--bd)}
+header a.brand{font-weight:700;color:var(--fg);text-decoration:none}
+nav{font-size:14px;margin-top:6px}nav a{margin-right:12px;white-space:nowrap;display:inline-block}
+a{color:var(--acc)}h1{font-size:1.9em;line-height:1.25;margin:.8em 0 .4em}h2{margin-top:1.6em}
+pre,code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto}code{background:var(--code);padding:1px 4px;border-radius:4px}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{border:1px solid var(--bd);padding:6px 8px;text-align:left;vertical-align:top}
+.lead{font-size:1.1em;color:var(--mut)}.help{border-left:4px solid var(--acc);padding:6px 12px;background:var(--code);border-radius:4px}
+.cta a{display:inline-block;margin:4px 8px 4px 0;padding:8px 14px;border-radius:8px;background:var(--acc);color:#fff;text-decoration:none}
+blockquote{margin:0;padding:4px 14px;border-left:4px solid var(--bd);color:var(--mut)}
+footer{font-size:13px;color:var(--mut);border-top:1px solid var(--bd);margin-top:40px;padding-top:12px;padding-bottom:30px}
+</style><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Python class docstring with __init__ arguments in VS Code (autoDocstring)", "description": "autoDocstring listed base classes as arguments in a class docstring. The maintained fork documents the __init__ parameters (incl. *args and **kwargs) under the class, in Google, NumPy or Sphinx format.", "url": "https://arvtekearn.github.io/autodocstring-maintained/class-docstring-init-args/", "dateModified": "2026-12-09"}</script>
+</head><body>
+<header><a class="brand" href="https://arvtekearn.github.io/autodocstring-maintained/">autoDocstring (Maintained)</a><nav><a href="https://arvtekearn.github.io/autodocstring-maintained/">Home</a><a href="https://arvtekearn.github.io/autodocstring-maintained/autodocstring-alternative/">Why a fork</a><a href="https://arvtekearn.github.io/autodocstring-maintained/update-docstring/">Update docstring</a><a href="https://arvtekearn.github.io/autodocstring-maintained/class-docstring-init-args/">Class docstring</a><a href="https://arvtekearn.github.io/autodocstring-maintained/dataclass-docstring/">Dataclasses</a><a href="https://arvtekearn.github.io/autodocstring-maintained/type-hints/">Type hints</a><a href="https://arvtekearn.github.io/autodocstring-maintained/module-docstring/">Module docstring</a><a href="https://arvtekearn.github.io/autodocstring-maintained/docstring-not-generated/">Not generated?</a><a href="https://arvtekearn.github.io/autodocstring-maintained/settings-migration/">Migration</a><a href="https://arvtekearn.github.io/autodocstring-maintained/faq/">FAQ</a></nav></header>
+<main>
+
+<h1>Class docstrings with the <code>__init__</code> arguments</h1>
+<blockquote>&ldquo;Class Docstring&rdquo; (<a href="https://github.com/NilsJPWerner/autoDocstring/issues/27">#27</a>, 31 👍) &middot; &ldquo;Not working properly for class documentation,
+should add __init__ args &amp; *kwargs to class docstring&rdquo; (<a href="https://github.com/NilsJPWerner/autoDocstring/issues/246">#246</a>)</blockquote>
+<p>The original treated the base classes in <code>class Foo(Base):</code> as arguments. Many style guides (Google,
+NumPy) document the constructor arguments in the class docstring. The fork reads <code>__init__</code>:</p>
+<pre><code>class Client(BaseClient):
+    """_summary_
+
+    Args:
+        url (str): _description_
+        timeout (float, optional): _description_. Defaults to 10.0.
+        **kwargs: _description_
+    """
+
+    def __init__(self, url: str, timeout: float = 10.0, **kwargs):
+        ...</code></pre>
+<p>Type <code>"""</code> + Enter on the line under <code>class</code>, or run Generate Docstring with the cursor on
+the class line. For dataclasses, see <a href="https://arvtekearn.github.io/autodocstring-maintained/dataclass-docstring/">dataclass docstrings</a>.</p>
+
+<h2>Install</h2>
+<ul>
+<li><strong>VS Code</strong>: <a href="https://marketplace.visualstudio.com/items?itemName=arvtekearn.autodocstring-maintained">Visual Studio Marketplace</a>, or Quick Open
+(<code>Ctrl+P</code> / <code>Cmd+P</code>) and paste <code>ext install arvtekearn.autodocstring-maintained</code>.</li>
+<li><strong>Cursor, VSCodium, Windsurf, Gitpod, Eclipse Theia</strong>: <a href="https://open-vsx.org/extension/arvtekearn/autodocstring-maintained">Open VSX</a>
+(search &ldquo;autoDocstring (Maintained)&rdquo; in the Extensions view).</li>
+<li>Command line: <code>code --install-extension arvtekearn.autodocstring-maintained</code></li>
+</ul>
+<p>Then disable the original <strong>autoDocstring</strong> (<code>njpwerner.autodocstring</code>) so the two don't
+both act on the same keystroke. The fork offers to show it to you once. Your settings carry over:
+<a href="https://arvtekearn.github.io/autodocstring-maintained/settings-migration/">migration details</a>.</p>
+
+
+<p class="help"><strong>Something not working?</strong> Open an issue on <a href="https://github.com/ArvtekEarn/autodocstring-maintained/issues/new">GitHub</a> with a code sample and your settings: it gets read and answered.</p>
+</main>
+<footer>MIT. Fork of autoDocstring &copy; Nils Werner. Not affiliated with Microsoft or the original authors. Updated 2026-12-09.
+<a href="https://github.com/ArvtekEarn/autodocstring-maintained">Source</a> &middot; <a href="https://marketplace.visualstudio.com/items?itemName=arvtekearn.autodocstring-maintained">Marketplace</a> &middot; <a href="https://open-vsx.org/extension/arvtekearn/autodocstring-maintained">Open VSX</a>
+&middot; Other maintained forks: <a href="https://arvtekearn.github.io/doxygen-comments-maintained/">Doxygen Comment Generator (Maintained)</a> &middot; <a href="https://arvtekearn.github.io/import-cost-maintained/">Import Cost (Maintained)</a></footer>
+</body></html>
