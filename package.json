@@ -1,7 +1,7 @@
 {
     "name": "autodocstring-maintained",
     "displayName": "autoDocstring (Maintained) - Python Docstring Generator",
-    "description": "Type \"\"\" and Enter under a Python def or class: get a Google, NumPy, Sphinx or Doxygen docstring. Maintained fork of autoDocstring: class, dataclass and module docstrings, update an existing docstring, types from hints. Reads your autoDocstring settings.",
+    "description": "Python docstring generator: type \"\"\" under a def or class to get a Google, NumPy, Sphinx or Doxygen docstring. Maintained fork of autoDocstring: class, dataclass and module docstrings, Update Docstring, types from hints. Reads your autoDocstring settings.",
     "version": "1.0.0",
     "publisher": "arvtekearn",
     "license": "MIT",
@@ -13,6 +13,7 @@
         "type": "git",
         "url": "https://github.com/ArvtekEarn/autodocstring-maintained"
     },
+    "homepage": "https://arvtekearn.github.io/autodocstring-maintained/",
     "bugs": {
         "url": "https://github.com/ArvtekEarn/autodocstring-maintained/issues"
     },
@@ -24,14 +25,20 @@
     "keywords": [
         "python",
         "docstring",
-        "generator",
+        "docstring generator",
+        "python docstring",
         "autodocstring",
+        "auto docstring",
         "documentation",
         "google",
         "numpy",
         "sphinx",
         "doxygen",
+        "pep257",
         "dataclass",
+        "pydantic",
+        "type hints",
+        "update docstring",
         "maintained"
     ],
     "galleryBanner": {},

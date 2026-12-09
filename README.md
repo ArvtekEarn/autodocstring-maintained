@@ -3,6 +3,8 @@
 Type `"""` and press Enter under a `def` or `class` (or at the top of a file): get a docstring in the Google,
 NumPy, Sphinx, Doxygen, DocBlockr or PEP 257 format, with parameters, types, defaults, raised exceptions and returns.
 
+**Docs and migration guide:** https://arvtekearn.github.io/autodocstring-maintained/ (moving from the original, settings, fixes, FAQ).
+
 This is a maintained fork of [autoDocstring](https://github.com/NilsJPWerner/autoDocstring) by Nils Werner
 (MIT), whose last release (0.6.1) dates from February 2022. It reads the same `autoDocstring.*` settings, so
 your configuration and custom templates keep working. Disable the original to avoid two suggestions.
