@@ -155,3 +155,7 @@ The source code for this extension is hosted on [GitHub](https://github.com/Nils
 ## License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details
+
+---
+
+Built with AI coding agents; every release is reviewed and approved by the maintainer.
