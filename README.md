@@ -11,6 +11,12 @@ your configuration and custom templates keep working. Disable the original to av
 
 ![Auto Generate Docstrings](images/demo.gif)
 
+## New in 1.1
+
+-   **NumPy: multiple return values** listed one by one, named from `return a, b` and typed from a `Tuple[int, str]` hint ([#62](https://github.com/NilsJPWerner/autoDocstring/issues/62))
+-   **`autoDocstring.blankLineAfterLastSection`**: blank line before the closing quotes, for pydocstyle D413 ([#284](https://github.com/NilsJPWerner/autoDocstring/issues/284))
+-   Module docstrings stay a summary: no Raises from the module's functions ([#155](https://github.com/NilsJPWerner/autoDocstring/issues/155))
+
 ## New in 1.0 (maintained fork)
 
 -   **Class docstrings** document the `__init__` parameters (not the base classes) ([#27](https://github.com/NilsJPWerner/autoDocstring/issues/27), [#246](https://github.com/NilsJPWerner/autoDocstring/issues/246))
@@ -28,7 +34,7 @@ your configuration and custom templates keep working. Disable the original to av
 -   `generateDocstringOnEnter` is honoured ([#316](https://github.com/NilsJPWerner/autoDocstring/issues/316)); `customTemplatePath` accepts `~`, `${workspaceFolder}`, `${userHome}`, `${env:NAME}` ([#301](https://github.com/NilsJPWerner/autoDocstring/issues/301))
 -   Generate Docstring also works with the cursor on the `def` line
 -   Unreleased upstream work included: Doxygen format, no HTML escaping
--   Bundled (no runtime dependencies), 188 unit tests, end-to-end tests in VS Code
+-   Bundled (no runtime dependencies), 198 unit tests, end-to-end tests in VS Code
 
 ## Docstring Formats
 
@@ -65,6 +71,7 @@ This extension contributes the following settings:
 -   `autoDocstring.startOnNewLine`: New line before summary placeholder
 -   `autoDocstring.guessTypes`: Infer types from type hints, default values and variable names
 -   `autoDocstring.omitHintedTypes`: Leave out types already given as type hints in the signature
+-   `autoDocstring.blankLineAfterLastSection`: Blank line before the closing quotes when there are sections (pydocstyle D413)
 -   `autoDocstring.quoteStyle`: The style of quotes for docstrings
 
 ## Custom Docstring Templates
@@ -109,6 +116,12 @@ This extension now supports custom templates. The extension uses the [mustache.j
     {{typePlaceholder}}         - _type_ placeholder
     {{descriptionPlaceholder}}  - _description_ placeholder
 {{/returns}}
+
+{{#returnValues}}               - each value of a tuple return (else the single return), 1.1+
+    {{var}}                     - variable name from `return a, b`, if known
+    {{typePlaceholder}}         - _type_ or element type of a Tuple[...] hint
+    {{descriptionPlaceholder}}  - _description_ placeholder
+{{/returnValues}}
 ```
 
 ### Additional Sections

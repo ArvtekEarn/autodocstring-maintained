@@ -11,3 +11,6 @@
 - Result 8 Dec 2026 (VS Code web server, latest stable, extension 1.0.0 .vsix): all 4 pass — class docstring
   with `__init__` args, docstring generated above a SQL string (#311), unindented module docstring (#152),
   Update Docstring kept "Add things." and "The first value.", added `b`, dropped `old`, added Returns.
+- Result 12 Dec 2026 (VS Code web server latest stable, extension 1.1.0 .vsix): the same 4 pass; plus `e.py`
+  (`def stats(values) -> Tuple[int, float]` returning `n, mean`) with `"docstringFormat": "numpy"` and
+  `"blankLineAfterLastSection": true`: Returns lists `n : int` and `mean : float`, blank line before the closing quotes.

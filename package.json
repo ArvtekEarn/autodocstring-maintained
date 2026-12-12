@@ -2,7 +2,7 @@
     "name": "autodocstring-maintained",
     "displayName": "autoDocstring (Maintained) - Python Docstring Generator",
     "description": "Python docstring generator: type \"\"\" under a def or class to get a Google, NumPy, Sphinx or Doxygen docstring. Maintained fork of autoDocstring: class, dataclass and module docstrings, Update Docstring, types from hints. Reads your autoDocstring settings.",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "publisher": "arvtekearn",
     "license": "MIT",
     "icon": "images/icon.png",
@@ -39,6 +39,10 @@
         "pydantic",
         "type hints",
         "update docstring",
+        "numpy docstring",
+        "google docstring",
+        "sphinx docstring",
+        "pydocstyle",
         "maintained"
     ],
     "galleryBanner": {},
@@ -157,6 +161,11 @@
                     "type": "boolean",
                     "default": false,
                     "description": "Leave out types that are already type hints in the signature (PEP 484), e.g. `x: int` gives `x: description` instead of `x (int): description`. Unhinted parameters keep their type."
+                },
+                "autoDocstring.blankLineAfterLastSection": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Add a blank line before the closing quotes when the docstring has sections (Args, Returns...), as pydocstyle D413 and some NumPy projects want."
                 },
                 "autoDocstring.quoteStyle": {
                     "type": "string",

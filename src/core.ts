@@ -12,6 +12,8 @@ export interface Options {
     includeName: boolean;
     guessTypes: boolean;
     omitHintedTypes: boolean;
+    /** #284: blank line before the closing quotes when the docstring has sections (pydocstyle D413). */
+    blankLineAfterLastSection?: boolean;
     /** One level of indentation in this editor (spaces or a tab). */
     defaultIndentation: string;
 }
@@ -39,6 +41,7 @@ export function makeFactory(opts: Options): DocstringFactory {
         opts.includeName,
         opts.guessTypes,
         opts.omitHintedTypes,
+        opts.blankLineAfterLastSection === true,
     );
 }
 

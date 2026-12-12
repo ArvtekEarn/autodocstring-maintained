@@ -47,6 +47,19 @@ export interface Returns {
     /** Set by TemplateData: leave the type out of the docstring. */
     omitType?: boolean;
     type: string;
+    /**
+     * Maintained fork (#62): the values of a tuple return, one per element, from a `Tuple[...]` hint
+     * and/or a `return a, b` statement. Undefined for a single return value.
+     */
+    elements?: ReturnElement[];
+}
+
+export interface ReturnElement {
+    /** Name of the returned variable (`return a, b`), if known. */
+    var?: string;
+    type: string;
+    hinted?: boolean;
+    omitType?: boolean;
 }
 
 export interface Yields {

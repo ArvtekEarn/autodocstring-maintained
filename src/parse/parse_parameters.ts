@@ -6,6 +6,7 @@ import {
     DocstringParts,
     Exception,
     KeywordArgument,
+    ReturnElement,
     Returns,
     Yields,
 } from "../docstring_parts";
@@ -89,10 +90,89 @@ function parseReturn(parameters: string[], body: string[]): Returns {
     const returnType = parseReturnFromDefinition(parameters);
 
     if (returnType == null || isIterator(returnType.type)) {
-        return parseFromBody(body, /return /);
+        const fromBody = parseFromBody(body, /return /) as Returns;
+        if (fromBody != undefined) {
+            const names = returnedNames(body);
+            if (names != undefined) {
+                fromBody.elements = names.map((name) => ({ var: name, type: undefined }));
+            }
+        }
+        return fromBody;
     }
 
+    const elements = tupleElements(returnType.type, body);
+    if (elements != undefined) {
+        returnType.elements = elements;
+    }
     return returnType;
+}
+
+/**
+ * #62: `-> Tuple[int, str]` / `-> tuple[int, str]` gives one return value per element (not `Tuple[int, ...]`),
+ * named after the variables of a matching `return a, b` statement when there is one.
+ */
+function tupleElements(type: string, body: string[]): ReturnElement[] | undefined {
+    const match = /^(?:typing\.)?[Tt]uple\[(.*)\]$/.exec(type);
+    if (match == null) {
+        return undefined;
+    }
+    const types = splitTopLevel(match[1]);
+    if (types.length < 2 || types.some((t) => t === "" || t === "...")) {
+        return undefined;
+    }
+    const names = returnedNames(body);
+    return types.map((t, i) => ({
+        var: names != undefined && names.length === types.length ? names[i] : undefined,
+        type: t,
+    }));
+}
+
+/**
+ * #62: names of a `return a, b` (or `return (a, b)`) statement whose values are all plain names.
+ * Undefined when there is none, or when two such statements disagree.
+ */
+function returnedNames(body: string[]): string[] | undefined {
+    let found: string[] | undefined;
+    for (const line of body) {
+        const match = /^\s*return\s+\(?\s*([A-Za-z_]\w*(?:\s*,\s*[A-Za-z_]\w*)+)\s*,?\s*\)?\s*(?:#.*)?$/.exec(line);
+        if (match == null) {
+            continue;
+        }
+        const names = match[1].split(",").map((n) => n.trim());
+        if (found != undefined && found.join(",") !== names.join(",")) {
+            return undefined;
+        }
+        found = names;
+    }
+    return found;
+}
+
+/** Splits `int, Dict[str, int], str` on the commas that are not inside brackets or quotes. */
+function splitTopLevel(text: string): string[] {
+    const parts: string[] = [];
+    let depth = 0;
+    let quote = "";
+    let current = "";
+    for (const ch of text) {
+        if (quote) {
+            if (ch === quote) {
+                quote = "";
+            }
+        } else if (ch === '"' || ch === "'") {
+            quote = ch;
+        } else if ("[({".includes(ch)) {
+            depth++;
+        } else if ("])}".includes(ch)) {
+            depth--;
+        } else if (ch === "," && depth === 0) {
+            parts.push(current.trim());
+            current = "";
+            continue;
+        }
+        current += ch;
+    }
+    parts.push(current.trim());
+    return parts;
 }
 
 function parseYields(parameters: string[], body: string[]): Yields {

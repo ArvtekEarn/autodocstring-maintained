@@ -15,6 +15,7 @@ export class DocstringFactory {
     private includeName: boolean;
     private guessTypes: boolean;
     private omitHintedTypes: boolean;
+    private blankLineAfterLastSection: boolean;
 
     constructor(
         template: string,
@@ -24,8 +25,10 @@ export class DocstringFactory {
         includeName = false,
         guessTypes = true,
         omitHintedTypes = false,
+        blankLineAfterLastSection = false,
     ) {
         this.omitHintedTypes = omitHintedTypes;
+        this.blankLineAfterLastSection = blankLineAfterLastSection;
         this.quoteStyle = quoteStyle;
 
         this.startOnNewLine = startOnNewLine;
@@ -50,6 +53,7 @@ export class DocstringFactory {
         docstring = this.addSnippetPlaceholders(docstring);
         docstring = this.condenseNewLines(docstring);
         docstring = this.condenseTrailingNewLines(docstring);
+        docstring = this.addBlankLineAfterLastSection(docstring);
         docstring = this.commentText(docstring);
         docstring = this.indentDocstring(docstring, indentation);
 
@@ -89,6 +93,14 @@ export class DocstringFactory {
 
     private condenseTrailingNewLines(snippet: string): string {
         return snippet.replace(/\n+$/g, "\n");
+    }
+
+    /** #284 (pydocstyle D413): a blank line before the closing quotes, only when there is more than a summary. */
+    private addBlankLineAfterLastSection(snippet: string): string {
+        if (this.blankLineAfterLastSection && /\n\s*\S/.test(snippet.trim())) {
+            return snippet.replace(/\n?$/, "\n\n");
+        }
+        return snippet;
     }
 
     private commentText(snippet: string): string {

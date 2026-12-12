@@ -428,3 +428,99 @@ describe("customTemplatePath variables (#301)", () => {
         expect(resolveTemplatePath("t/x.mustache", "/ws", env, "/home/u")).to.equal(path.join("/ws", "t/x.mustache"));
     });
 });
+
+describe("1.1.0: NumPy multiple returns (#62)", () => {
+    const docstringOf = (out: string) => out.split('"""')[1];
+
+    it("lists each value of `return a, b` by name", () => {
+        const doc = "def fun(a, b=1):\n\n    c = 1\n    d = 'hello'\n    return c, d\n";
+        expect(docstringOf(gen(doc, 1, opts("numpy")))).to.contain(
+            ["    Returns", "    -------", "    c : _type_", "        _description_", "    d : _type_", "        _description_"].join(
+                "\n",
+            ),
+        );
+    });
+
+    it("splits a Tuple[...] hint and names the values from the return statement", () => {
+        const doc = "def fun(a) -> Tuple[int, Dict[str, int]]:\n\n    return (n, table)\n";
+        expect(docstringOf(gen(doc, 1, opts("numpy")))).to.contain(
+            ["    n : int", "        _description_", "    table : Dict[str, int]", "        _description_"].join("\n"),
+        );
+    });
+
+    it("splits a tuple[...] hint without names when the return is an expression", () => {
+        const doc = "def fun(a) -> tuple[int, str]:\n\n    return a + 1, str(a)\n";
+        expect(docstringOf(gen(doc, 1, opts("numpy")))).to.contain(
+            ["    -------", "    int", "        _description_", "    str", "        _description_"].join("\n"),
+        );
+    });
+
+    it("keeps one entry for Tuple[int, ...], a single value and other formats", () => {
+        const variadic = "def fun(a) -> Tuple[int, ...]:\n\n    return a\n";
+        expect(docstringOf(gen(variadic, 1, opts("numpy")))).to.contain("    -------\n    Tuple[int, ...]\n        _description_");
+        const single = "def fun(a):\n\n    return a\n";
+        expect(docstringOf(gen(single, 1, opts("numpy")))).to.contain("    -------\n    _type_\n        _description_");
+        const google = "def fun(a):\n\n    return a, a\n";
+        expect(docstringOf(gen(google, 1, opts("google")))).to.contain("    Returns:\n        _type_: _description_");
+    });
+
+    it("drops the names when two return statements disagree", () => {
+        const doc = "def fun(a):\n\n    if a:\n        return x, y\n    return y, x\n";
+        expect(docstringOf(gen(doc, 1, opts("numpy")))).to.contain("    -------\n    _type_\n        _description_");
+    });
+
+    it("respects omitHintedTypes and the notypes template", () => {
+        const doc = "def fun(a) -> Tuple[int, str]:\n\n    return n, s\n";
+        expect(docstringOf(gen(doc, 1, opts("numpy", { omitHintedTypes: true })))).to.contain(
+            "    -------\n    n\n        _description_\n    s\n        _description_",
+        );
+        expect(docstringOf(gen(doc, 1, opts("numpy-notypes")))).to.contain(
+            "    -------\n    n\n        _description_\n    s\n        _description_",
+        );
+    });
+});
+
+describe("1.1.0: blankLineAfterLastSection (#284, pydocstyle D413)", () => {
+    it("adds a blank line before the closing quotes when there are sections", () => {
+        const doc = "def fun(a):\n\n    return a\n";
+        const out = gen(doc, 1, opts("numpy", { blankLineAfterLastSection: true }));
+        expect(out).to.contain("    _type_\n        _description_\n\n    \"\"\"\n    return a");
+    });
+
+    it("is off by default and leaves a summary-only docstring alone", () => {
+        const doc = "def fun():\n\n    pass\n";
+        expect(gen(doc, 1, opts("google", { blankLineAfterLastSection: true }))).to.equal(
+            'def fun():\n    """_summary_\n    """\n    pass\n',
+        );
+        const withArgs = "def fun(a):\n\n    return a\n";
+        expect(gen(withArgs, 1, opts("google"))).to.contain('_description_\n    """');
+    });
+});
+
+describe("1.1.0: module docstrings stay summary-only (#155)", () => {
+    it("does not list exceptions raised by the functions of the module", () => {
+        const doc = "import json\n\n\ndef validate():\n    raise ValueError('x')\n";
+        const out = gen("\n" + doc, 0, opts("google"));
+        expect(out.split('"""')[1]).not.to.contain("Raises");
+    });
+});
+
+describe("1.1.0: Update Docstring with tuple returns (#62)", () => {
+    it("keeps the description of a named return value and adds the new one", () => {
+        const doc = [
+            "def fun(a) -> Tuple[int, str]:",
+            '    """Do it.',
+            "",
+            "    Returns",
+            "    -------",
+            "    c : int",
+            "        The count.",
+            '    """',
+            "    return c, d",
+            "",
+        ].join("\n");
+        expect(update(doc, 1, opts("numpy"))).to.contain(
+            ["    c : int", "        The count.", "    d : str", "        _description_"].join("\n"),
+        );
+    });
+});

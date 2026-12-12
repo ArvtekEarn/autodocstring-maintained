@@ -1,5 +1,13 @@
 # Change Log
 
+## 1.1.0 - 2026-12 (maintained fork)
+
+-   NumPy formats: multiple return values listed one by one, named from `return a, b` and typed from a `Tuple[...]` hint; Update Docstring keeps their descriptions ([#62](https://github.com/NilsJPWerner/autoDocstring/issues/62))
+-   New setting `blankLineAfterLastSection` for pydocstyle D413 ([#284](https://github.com/NilsJPWerner/autoDocstring/issues/284))
+-   Module docstrings no longer list exceptions from the module's functions (test added, [#155](https://github.com/NilsJPWerner/autoDocstring/issues/155))
+-   New template section `returnValues` for custom templates
+-   Marketplace: description, keywords and docs homepage for search
+
 ## 1.0.0 - 2026-12-08 (maintained fork, publisher arvtekearn)
 
 -   Class docstrings document `__init__` parameters; base classes are no longer listed as arguments (#27, #246)

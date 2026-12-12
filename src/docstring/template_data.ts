@@ -102,6 +102,17 @@ export class TemplateData {
         return this.returns !== undefined;
     }
 
+    /**
+     * Maintained fork (#62): the return values to list, one entry per element of a tuple return
+     * (with `var` when the variable names are known), else the single return. Used by the NumPy templates.
+     */
+    public returnValues(): Array<{ var?: string; type: string; omitType?: boolean }> {
+        if (this.returns == undefined) {
+            return [];
+        }
+        return this.returns.elements ?? [this.returns];
+    }
+
     public yieldsExist(): boolean {
         return this.yields != undefined;
     }
@@ -114,6 +125,10 @@ export class TemplateData {
         const items: Array<{ hinted?: boolean; omitType?: boolean }> = [...this.args, ...this.kwargs];
         if (this.returns != undefined) {
             items.push(this.returns);
+            for (const element of this.returns.elements ?? []) {
+                element.hinted = this.returns.hinted;
+                items.push(element);
+            }
         }
         if (this.yields != undefined) {
             items.push(this.yields);
@@ -137,7 +152,11 @@ export class TemplateData {
             exception.type = esc(exception.type);
         }
         if (this.returns != undefined) {
-            this.returns = { ...this.returns, type: esc(this.returns.type) };
+            this.returns = {
+                ...this.returns,
+                type: esc(this.returns.type),
+                elements: this.returns.elements?.map((e) => ({ ...e, type: esc(e.type) })),
+            };
         }
         if (this.yields != undefined) {
             this.yields = { ...this.yields, type: esc(this.yields.type) };
@@ -159,6 +178,9 @@ export class TemplateData {
 
         if (this.returnsExist()) {
             this.returns.type = undefined;
+            for (const element of this.returns.elements ?? []) {
+                element.type = undefined;
+            }
         }
     }
 
@@ -178,6 +200,11 @@ export class TemplateData {
         const returns = this.returns;
         if (returns !== undefined && returns.type === undefined) {
             returns.type = placeholder;
+        }
+        for (const element of returns?.elements ?? []) {
+            if (element.type === undefined) {
+                element.type = placeholder;
+            }
         }
 
         const yields = this.yields;

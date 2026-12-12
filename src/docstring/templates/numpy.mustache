@@ -19,10 +19,11 @@ Parameters
 
 Returns
 -------
-{{#returns}}
-{{^omitType}}{{typePlaceholder}}
+{{#returnValues}}
+{{#var}}{{var}}{{#omitType}}
+{{/omitType}}{{^omitType}} : {{/omitType}}{{/var}}{{^omitType}}{{typePlaceholder}}
 {{/omitType}}    {{descriptionPlaceholder}}
-{{/returns}}
+{{/returnValues}}
 {{/returnsExist}}
 {{#yieldsExist}}
 

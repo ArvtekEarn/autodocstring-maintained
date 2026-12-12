@@ -61,6 +61,7 @@ export class AutoDocstring {
             includeName: config.get("includeName") === true,
             guessTypes: config.get("guessTypes") === true,
             omitHintedTypes: config.get("omitHintedTypes") === true,
+            blankLineAfterLastSection: config.get("blankLineAfterLastSection") === true,
             defaultIndentation: getDefaultIndentation(
                 this.editor.options.insertSpaces as boolean,
                 this.editor.options.tabSize as number,
