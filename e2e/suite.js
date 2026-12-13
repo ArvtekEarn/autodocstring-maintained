@@ -87,9 +87,15 @@ exports.run = async function () {
             new vscode.NotebookCellData(vscode.NotebookCellKind.Code, "def area(w: float, h: float = 1.0) -> float:\n\n    return w * h\n", "python"),
         ]);
         const nb = await vscode.workspace.openNotebookDocument("jupyter-notebook", data);
-        await vscode.window.showNotebookDocument(nb);
+        const nbEd = await vscode.window.showNotebookDocument(nb);
         const cell = nb.cellAt(0).document;
-        const ed = await vscode.window.showTextDocument(cell);
+        nbEd.selections = [new vscode.NotebookRange(0, 1)];
+        await vscode.commands.executeCommand("notebook.cell.edit"); // focus the cell's editor, as a click does
+        for (let i = 0; i < 50 && vscode.window.activeTextEditor?.document.uri.toString() !== cell.uri.toString(); i++) {
+            await sleep(100);
+        }
+        const ed = vscode.window.activeTextEditor;
+        assert.ok(ed && ed.document.uri.toString() === cell.uri.toString(), "cell editor not active: " + (ed && ed.document.uri.toString()));
         ed.selection = new vscode.Selection(1, 0, 1, 0);
         await vscode.commands.executeCommand("autoDocstringMaintained.generateDocstring");
         await waitFor(cell, "_summary_");
