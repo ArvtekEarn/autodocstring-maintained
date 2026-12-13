@@ -51,6 +51,14 @@ function parseArguments(parameters: string[]): Argument[] {
     const excludedArgs = ["self", "cls"];
 
     for (const param of parameters) {
+        // #171: `*args` and `**kwargs` (with or without a type hint) are documented in signature
+        // order under their starred names. A bare `*` or `/` is not a parameter.
+        const star = starParameter(param);
+        if (star != undefined) {
+            args.push({ var: star.prefix + star.name, type: star.annotation });
+            continue;
+        }
+
         const split = splitParameter(param);
 
         if (split == undefined || split.default != undefined || inArray(split.name, excludedArgs)) {
@@ -64,6 +72,20 @@ function parseArguments(parameters: string[]): Argument[] {
     }
 
     return args;
+}
+
+/** `*args: int` -> { prefix: "*", name: "args", annotation: "int" }; undefined for anything else. */
+export function starParameter(param: string): { prefix: string; name: string; annotation?: string } | undefined {
+    const m = /^(\*{1,2})([\p{L}_][\p{L}\p{N}_]*)\s*(?::\s*([\s\S]+))?$/u.exec(param.trim());
+    if (m == undefined) {
+        return undefined;
+    }
+    let annotation = m[3] == undefined ? undefined : normalizeType(m[3]);
+    const quoted = annotation == undefined ? null : /^(["'])(.*)\1$/.exec(annotation);
+    if (quoted && !quoted[2].includes(quoted[1])) {
+        annotation = quoted[2];
+    }
+    return { prefix: m[1], name: m[2], annotation: annotation === "" ? undefined : annotation };
 }
 
 function parseKeywordArguments(parameters: string[]): KeywordArgument[] {
@@ -236,7 +258,10 @@ function parseExceptions(body: string[]): Exception[] {
             continue;
         }
 
-        exceptions.push({ type: match[1] });
+        // #250: an exception raised in several places is listed once.
+        if (!exceptions.some((e) => e.type === match[1])) {
+            exceptions.push({ type: match[1] });
+        }
     }
 
     return exceptions;

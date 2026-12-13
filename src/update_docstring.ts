@@ -136,6 +136,46 @@ export function planUpdate(document: string, cursorLine: number, opts: Options):
     };
 }
 
+/**
+ * #179 (setting `updateDocstringsOnSave`): the edits that bring every existing docstring of the file
+ * in line with its signature. Only docstrings that already have a structured part (parameters,
+ * returns, yields or raises) are touched, so a one-line summary docstring is never expanded on save.
+ * Edits are returned bottom-up and never overlap.
+ */
+export function planUpdateAll(document: string, opts: Options): Edit[] {
+    const lines = splitLines(document);
+    const edits: Edit[] = [];
+    for (let i = 0; i < lines.length; i++) {
+        if (!/^\s*(?:async\s+def|def|class)\s/.test(lines[i])) {
+            continue;
+        }
+        const header = headerContaining(lines, i);
+        if (header == undefined || header.start !== i) {
+            continue;
+        }
+        const existing = findExistingDocstring(lines, header);
+        if (existing == undefined || !hasStructuredPart(existing.inner)) {
+            continue;
+        }
+        const plan = planUpdate(document, header.start, opts);
+        if (plan.ok === false || plan.created) {
+            continue;
+        }
+        const e = plan.edit;
+        const current = lines.slice(e.startLine, e.endLine + 1);
+        current[current.length - 1] = current[current.length - 1].slice(0, e.endChar);
+        current[0] = current[0].slice(e.startChar);
+        if (current.join("\n") !== e.text) {
+            edits.push(e);
+        }
+    }
+    return edits.reverse();
+}
+
+function hasStructuredPart(inner: string[]): boolean {
+    return splitDocstring(inner).blocks.some((b) => ["params", "returns", "yields", "raises"].includes(b.group));
+}
+
 // ---------------------------------------------------------------------------------------------
 // Merging
 

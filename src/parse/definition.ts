@@ -191,7 +191,7 @@ export function findInitHeader(body: string[]): { definition: string; body: stri
             }
             const definition = body
                 .slice(i, header + 1)
-                .map((l) => stripComment(l).trim())
+                .map((l) => stripComment(l).trim().replace(/\\$/, "").trim())
                 .filter((l) => l !== "")
                 .join(" ");
             const initBody = blockBody(body, { start: i, end: header });

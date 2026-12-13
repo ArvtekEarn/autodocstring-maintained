@@ -6,7 +6,9 @@ import * as fs from "fs";
 import * as path from "path";
 import { Options, applyEdit, planDocstring, snippetToText } from "../core";
 import { getTemplate } from "../docstring/get_template";
-import { planUpdate, mergeDocstring } from "../update_docstring";
+import { planUpdate, mergeDocstring, planUpdateAll } from "../update_docstring";
+import { docstringIsClosed } from "../parse";
+import { withoutOptional } from "../docstring/template_data";
 import { resolveTemplatePath } from "../template_path";
 
 chai.config.truncateThreshold = 0;
@@ -522,5 +524,213 @@ describe("1.1.0: Update Docstring with tuple returns (#62)", () => {
         expect(update(doc, 1, opts("numpy"))).to.contain(
             ["    c : int", "        The count.", "    d : str", "        _description_"].join("\n"),
         );
+    });
+});
+
+function updateAll(doc: string, o: Options): string {
+    let out = doc;
+    for (const e of planUpdateAll(doc, o)) {
+        out = applyEdit(out, e);
+    }
+    return out;
+}
+
+describe("1.2.0: *args and **kwargs are documented (#171, #70)", () => {
+    it("lists *args with its hint and **kwargs without a type placeholder (Google)", () => {
+        const doc = "def foo(a, *args: List[int], b=1, **kwargs):\n\n    pass\n";
+        expect(gen(doc, 1, opts("google"))).to.equal(
+            [
+                "def foo(a, *args: List[int], b=1, **kwargs):",
+                '    """_summary_',
+                "",
+                "    Args:",
+                "        a (_type_): _description_",
+                "        *args (List[int]): _description_",
+                "        **kwargs: _description_",
+                "        b (int, optional): _description_. Defaults to 1.",
+                '    """',
+                "    pass",
+                "",
+            ].join("\n"),
+        );
+    });
+
+    it("works in Sphinx and NumPy, and a bare * or / is not a parameter", () => {
+        const doc = "def foo(a, /, *, key: str, **options: Any):\n\n    pass\n";
+        const sphinx = gen(doc, 1, opts("sphinx"));
+        expect(sphinx).to.contain(":param **options: _description_\n    :type **options: Any");
+        expect(sphinx).not.to.match(/:param [*\/]:/);
+        expect(gen(doc, 1, opts("numpy"))).to.contain("**options : Any");
+    });
+
+    it("Update Docstring keeps the description of *args", () => {
+        const doc = 'def foo(*args, x):\n    """Do.\n\n    Args:\n        *args: The values.\n    """\n    pass\n';
+        const out = update(doc, 0, opts("google"));
+        expect(out).to.contain("        *args: The values.\n        x (_type_): _description_");
+    });
+});
+
+describe("1.2.0: an exception raised twice is listed once (#250)", () => {
+    it("Raises has one ValueError", () => {
+        const doc = "def f(a: int) -> str:\n\n    if a:\n        raise ValueError('x')\n    raise ValueError('y')\n    raise KeyError\n";
+        const out = gen(doc, 1, opts("google"));
+        expect(out.match(/ValueError: _description_/g)).to.have.length(1);
+        expect(out).to.contain("        ValueError: _description_\n        KeyError: _description_");
+    });
+});
+
+describe("1.2.0: multi-line signatures (#182, #160)", () => {
+    it("reads parameters split with backslash continuations", () => {
+        const doc = 'def test_func \\\n    ( param_1:str\n    , param_2:str="foo"\n    ):\n\n    return param_1.upper()\n';
+        const out = gen(doc, 4, opts("google"));
+        expect(out).to.contain('        param_1 (str): _description_\n        param_2 (str, optional): _description_. Defaults to "foo".');
+    });
+
+    it("reads parameters followed by comments, even comments holding brackets", () => {
+        const doc = "def f(\n    a,  # first (thing\n    b: int,  # second ]\n) -> int:  # done\n\n    return a\n";
+        const out = gen(doc, 4, opts("google"));
+        expect(out).to.contain("        a (_type_): _description_\n        b (int): _description_\n\n    Returns:\n        int: _description_");
+    });
+
+    it("a # inside a default string is not a comment", () => {
+        const doc = 'def f(\n    color="#fff",  # hex\n):\n\n    pass\n';
+        expect(gen(doc, 3, opts("google"))).to.contain('color (str, optional): _description_. Defaults to "#fff".');
+    });
+
+    it("class __init__ with a backslash continuation", () => {
+        const doc = "class A:\n\n    def __init__(self, x: int, \\\n                 y: str):\n        pass\n";
+        expect(gen(doc, 1, opts("google"))).to.contain("        x (int): _description_\n        y (str): _description_");
+    });
+});
+
+describe("1.2.0: no redundant Optional with defaults (#228)", () => {
+    it("Optional[X], X | None and Union[X, None] are written X when the template says optional", () => {
+        const doc = "def f(a: Optional[str] = None, b: int = 3, c: str | None = None, d: Union[int, None] = None):\n\n    pass\n";
+        const out = gen(doc, 1, opts("google"));
+        expect(out).to.contain("a (str, optional)");
+        expect(out).to.contain("b (int, optional)");
+        expect(out).to.contain("c (str, optional)");
+        expect(out).to.contain("d (int, optional)");
+        expect(gen(doc, 1, opts("sphinx"))).to.contain(":type a: str, optional");
+        expect(gen(doc, 1, opts("numpy"))).to.contain("a : str, optional");
+    });
+
+    it("leaves required Optional parameters and templates without 'optional' alone", () => {
+        const doc = "def f(a: Optional[str], b: Optional[int] = None):\n\n    pass\n";
+        expect(gen(doc, 1, opts("google"))).to.contain("a (Optional[str]): _description_");
+        expect(gen(doc, 1, opts("one-line-sphinx"))).to.contain("Optional[int]");
+    });
+
+    it("withoutOptional", () => {
+        expect(withoutOptional("Optional[Dict[str, int]]")).to.equal("Dict[str, int]");
+        expect(withoutOptional("typing.Optional[str]")).to.equal("str");
+        expect(withoutOptional("None | str")).to.equal("str");
+        expect(withoutOptional("int | str | None")).to.equal("int | str");
+        expect(withoutOptional("Union[int, str, None]")).to.equal("Union[int, str]");
+        expect(withoutOptional("Union[int, str]")).to.equal("Union[int, str]");
+        expect(withoutOptional("Optional[int] | Optional[str]")).to.equal("Optional[int] | Optional[str]");
+        expect(withoutOptional("Literal['a|None', None]")).to.equal("Literal['a|None', None]");
+    });
+});
+
+describe("1.2.0: typing \"\"\" + Enter with triple-quoted strings around (#253)", () => {
+    const q = '"""';
+    it("a module-level string after the function no longer blocks the docstring", () => {
+        const doc = `import x\n\n${q} need username${q}\n\ndef sign_up(username: str) -> bool:\n    ${q}\n\n${q}\nCREATE TABLE\n${q}\n`;
+        expect(docstringIsClosed(doc, 5, 7, q)).to.equal(false);
+    });
+
+    it("also when the quotes are typed at column 0 of an empty line", () => {
+        const doc = `def sign_up(username: str) -> bool:\n${q}\n\n${q}\nCREATE TABLE\n${q}\n`;
+        expect(docstringIsClosed(doc, 1, 3, q)).to.equal(false);
+    });
+
+    it("quotes inside a comment line in the body are ignored", () => {
+        const doc = `def f(a):\n    # see ${q}x\n    ${q}\n    return a\n`;
+        expect(docstringIsClosed(doc, 2, 7, q)).to.equal(false);
+    });
+
+    it("still detects the opening quotes of an existing docstring", () => {
+        const doc = `def f(a):\n    ${q}\n    Existing.\n    ${q}\n    return a\n`;
+        expect(docstringIsClosed(doc, 1, 7, q)).to.equal(true);
+    });
+});
+
+describe("1.2.0: Epytext format (#93)", () => {
+    it("writes @param/@type/@return/@rtype/@raise", () => {
+        const doc = "def f(a: int, b='x') -> bool:\n\n    raise ValueError()\n";
+        expect(gen(doc, 1, opts("epytext"))).to.equal(
+            [
+                "def f(a: int, b='x') -> bool:",
+                '    """_summary_',
+                "",
+                "    @param a: _description_",
+                "    @type a: int",
+                "    @param b: _description_, defaults to 'x'",
+                "    @type b: str, optional",
+                "    @raise ValueError: _description_",
+                "    @return: _description_",
+                "    @rtype: bool",
+                '    """',
+                "    raise ValueError()",
+                "",
+            ].join("\n"),
+        );
+        expect(gen(doc, 1, opts("epytext-notypes"))).not.to.contain("@type");
+    });
+
+    it("Update Docstring keeps Epytext descriptions", () => {
+        const doc = 'def f(a, c):\n    """Do.\n\n    @param a: The a.\n    @type a: int\n    @param old: Gone.\n    """\n    pass\n';
+        const out = update(doc, 0, opts("epytext"));
+        expect(out).to.contain("@param a: The a.\n    @type a: int\n    @param c: _description_");
+        expect(out).not.to.contain("old");
+    });
+});
+
+describe("1.2.0: updateDocstringsOnSave (#179)", () => {
+    const doc = [
+        "def f(a, b: int = 2):",
+        '    """Do f.',
+        "",
+        "    Args:",
+        "        a (_type_): the a",
+        '    """',
+        "    return a",
+        "",
+        "",
+        "def g(x):",
+        '    """Summary only."""',
+        "    return x",
+        "",
+        "class C:",
+        "    def m(self, z):",
+        '        """M.',
+        "",
+        "        Args:",
+        "            y: gone",
+        '        """',
+        "        pass",
+        "",
+    ].join("\n");
+
+    it("updates every structured docstring, keeps descriptions, leaves summary-only docstrings alone", () => {
+        const out = updateAll(doc, opts("google"));
+        expect(out).to.contain("        a (_type_): the a\n        b (int, optional): _description_. Defaults to 2.\n\n    Returns:");
+        expect(out).to.contain('def g(x):\n    """Summary only."""\n');
+        expect(out).to.contain("            z (_type_): _description_\n");
+        expect(out).not.to.contain("y: gone");
+    });
+
+    it("is idempotent: a second save changes nothing", () => {
+        expect(planUpdateAll(updateAll(doc, opts("google")), opts("google"))).to.have.length(0);
+    });
+});
+
+describe("1.2.0: no trailing whitespace after the closing quotes (#162)", () => {
+    it("cursor on an indented blank line", () => {
+        const out = gen("def f(a):\n        \n    return a\n", 1, opts("google"));
+        for (const line of out.split("\n")) {
+            expect(line).to.equal(line.trimEnd());
+        }
     });
 });

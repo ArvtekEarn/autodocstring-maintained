@@ -9,6 +9,7 @@ import {
     splitLines,
 } from "./definition";
 import { splitParameter } from "./utilities";
+import { starParameter } from "./parse_parameters";
 
 export function parse(document: string, positionLine: number): DocstringParts {
     const lines = splitLines(document);
@@ -67,6 +68,10 @@ function markHinted(parts: DocstringParts, tokens: string[]): void {
         const split = splitParameter(token);
         if (split != undefined && split.annotation) {
             hinted.add(split.name);
+        }
+        const star = starParameter(token);
+        if (star != undefined && star.annotation) {
+            hinted.add(star.prefix + star.name);
         }
     }
     for (const arg of [...parts.args, ...parts.kwargs]) {

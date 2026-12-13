@@ -1,5 +1,5 @@
 import * as vs from "vscode";
-import { AutoDocstring } from "./generate_docstring";
+import { AutoDocstring, updateOnSaveEdits } from "./generate_docstring";
 import { docstringIsClosed, validDocstringPrefix } from "./parse";
 import { parse } from "./parse";
 import {
@@ -62,6 +62,23 @@ export function activate(context: vs.ExtensionContext): void {
             ),
         );
     });
+
+    // #179: optional update of the file's existing docstrings on save (off by default).
+    context.subscriptions.push(
+        vs.workspace.onWillSaveTextDocument((event) => {
+            if (event.document.languageId !== "python") {
+                return;
+            }
+            try {
+                const edits = updateOnSaveEdits(event.document);
+                if (edits.length > 0) {
+                    event.waitUntil(Promise.resolve(edits));
+                }
+            } catch (error) {
+                logError("updateDocstringsOnSave: " + JSON.stringify(error));
+            }
+        }),
+    );
 
     void warnIfOriginalEnabled(context);
     logInfo("autoDocstring (Maintained) was activated");

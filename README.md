@@ -1,7 +1,8 @@
 # autoDocstring (Maintained): VS Code Python Docstring Generator
 
 Type `"""` and press Enter under a `def` or `class` (or at the top of a file): get a docstring in the Google,
-NumPy, Sphinx, Doxygen, DocBlockr or PEP 257 format, with parameters, types, defaults, raised exceptions and returns.
+NumPy, Sphinx, Epytext, Doxygen, DocBlockr or PEP 257 format, with parameters, types, defaults, raised exceptions and returns.
+Works in `.py` files and in Jupyter notebook cells; can keep docstrings in step with signatures on save.
 
 **Docs and migration guide:** https://arvtekearn.github.io/autodocstring-maintained/ (moving from the original, settings, fixes, FAQ).
 
@@ -10,6 +11,17 @@ This is a maintained fork of [autoDocstring](https://github.com/NilsJPWerner/aut
 your configuration and custom templates keep working. Disable the original to avoid two suggestions.
 
 ![Auto Generate Docstrings](images/demo.gif)
+
+## New in 1.2
+
+-   **`*args` and `**kwargs` documented**, with their type hints, in signature order [#171](https://github.com/NilsJPWerner/autoDocstring/issues/171), [#70](https://github.com/NilsJPWerner/autoDocstring/issues/70)
+-   **Jupyter notebooks**: Generate/Update Docstring in `.ipynb` code cells, from the right-click menu too [#180](https://github.com/NilsJPWerner/autoDocstring/issues/180)
+-   **`autoDocstring.updateDocstringsOnSave`** (off by default): on save, docstrings that have an Args/Returns/Raises part follow their signature; your descriptions are kept [#179](https://github.com/NilsJPWerner/autoDocstring/issues/179)
+-   **Epytext format** (`epytext`, `epytext-notypes`), as PyCharm writes it [#93](https://github.com/NilsJPWerner/autoDocstring/issues/93)
+-   No more `(Optional[str], optional)`: with a default, `Optional[X]`, `X | None` and `Union[X, None]` are written `X, optional` [#228](https://github.com/NilsJPWerner/autoDocstring/issues/228)
+-   An exception raised in several places is listed once in Raises [#250](https://github.com/NilsJPWerner/autoDocstring/issues/250)
+-   Signatures split with `\` continuations [#182](https://github.com/NilsJPWerner/autoDocstring/issues/182) or with comments after parameters [#160](https://github.com/NilsJPWerner/autoDocstring/issues/160) are read correctly
+-   `"""` + Enter works when module-level triple-quoted strings follow the function, or a comment holds quotes [#253](https://github.com/NilsJPWerner/autoDocstring/issues/253)
 
 ## New in 1.1
 
@@ -34,7 +46,7 @@ your configuration and custom templates keep working. Disable the original to av
 -   `generateDocstringOnEnter` is honoured ([#316](https://github.com/NilsJPWerner/autoDocstring/issues/316)); `customTemplatePath` accepts `~`, `${workspaceFolder}`, `${userHome}`, `${env:NAME}` ([#301](https://github.com/NilsJPWerner/autoDocstring/issues/301))
 -   Generate Docstring also works with the cursor on the `def` line
 -   Unreleased upstream work included: Doxygen format, no HTML escaping
--   Bundled (no runtime dependencies), 198 unit tests, end-to-end tests in VS Code
+-   Bundled (no runtime dependencies), unit tests, end-to-end tests in VS Code
 
 ## Docstring Formats
 
@@ -42,6 +54,7 @@ To turn off type generation in docstrings use the `-notypes` template of the des
 
 -   [docBlockr](docs/docblockr.md)
 -   [doxygen](docs/doxygen.md)
+-   [epytext](docs/epytext.md) (1.2)
 -   [google](docs/google.md)
 -   [numpy](docs/numpy.md)
 -   [one-line-sphinx](docs/one-line-sphinx.md)
@@ -72,6 +85,7 @@ This extension contributes the following settings:
 -   `autoDocstring.guessTypes`: Infer types from type hints, default values and variable names
 -   `autoDocstring.omitHintedTypes`: Leave out types already given as type hints in the signature
 -   `autoDocstring.blankLineAfterLastSection`: Blank line before the closing quotes when there are sections (pydocstyle D413)
+-   `autoDocstring.updateDocstringsOnSave`: Update the file's structured docstrings to match their signatures on save (default off)
 -   `autoDocstring.quoteStyle`: The style of quotes for docstrings
 
 ## Custom Docstring Templates
@@ -153,16 +167,21 @@ This extension now supports custom templates. The extension uses the [mustache.j
 
 Check the [CHANGELOG.md](CHANGELOG.md) for any version changes.
 
+## autoDocstring not working?
+
+-   Nothing happens after `"""` + Enter: the cursor must be on the line right below the `def`/`class` line (or at the top of the file); check `autoDocstring.generateDocstringOnEnter` is on, and that the original autoDocstring is disabled (two extensions answer the same keys).
+-   `command 'autoDocstring.generateDocstring' not found`: your keybinding uses the original id; it works here when the original is not installed, or use `autoDocstringMaintained.generateDocstring`.
+-   More answers: [troubleshooting and FAQ](https://arvtekearn.github.io/autodocstring-maintained/).
+
 ## Reporting issues
 
-Report any issues on the github [issues](https://github.com/NilsJPWerner/autoDocstring/issues) page. Follow the template and add as much information as possible.
+Report issues with this fork on its [issues page](https://github.com/ArvtekEarn/autodocstring-maintained/issues), with the code and the line you generated on.
 
 ## Contributing
 
-The source code for this extension is hosted on [GitHub](https://github.com/NilsJPWerner/autoDocstring). Contributions, pull requests, suggestions, and bug reports are greatly appreciated.
+The source code of this fork is on [GitHub](https://github.com/ArvtekEarn/autodocstring-maintained); the original is [NilsJPWerner/autoDocstring](https://github.com/NilsJPWerner/autoDocstring). Pull requests and bug reports are welcome.
 
--   Post any issues and suggestions to the github [issues page](https://github.com/NilsJPWerner/autoDocstring/issues). Add the `feature request` tag to any feature requests or suggestions.
--   To contribute, fork the project and then create a pull request back to master. Please update the README if you make any noticeable feature changes.
+-   To contribute, fork the project and open a pull request against `main`, with a test for the fix.
 -   There is no official contribution guide or code of conduct yet, but please follow the standard open source norms and be respectful in any comments you make.
 
 ## License

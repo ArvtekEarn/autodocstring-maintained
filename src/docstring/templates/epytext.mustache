@@ -1,0 +1,32 @@
+{{! Epytext Docstring Template (epydoc fields, as PyCharm writes them; #93) }}
+{{summaryPlaceholder}}
+
+{{extendedSummaryPlaceholder}}
+
+{{#args}}
+@param {{var}}: {{descriptionPlaceholder}}
+{{^omitType}}
+@type {{var}}: {{typePlaceholder}}
+{{/omitType}}
+{{/args}}
+{{#kwargs}}
+@param {{var}}: {{descriptionPlaceholder}}, defaults to {{&default}}
+{{^omitType}}
+@type {{var}}: {{typePlaceholder}}, optional
+{{/omitType}}
+{{/kwargs}}
+{{#exceptions}}
+@raise {{type}}: {{descriptionPlaceholder}}
+{{/exceptions}}
+{{#returns}}
+@return: {{descriptionPlaceholder}}
+{{^omitType}}
+@rtype: {{typePlaceholder}}
+{{/omitType}}
+{{/returns}}
+{{#yields}}
+@return: {{descriptionPlaceholder}}
+{{^omitType}}
+@rtype: {{typePlaceholder}}
+{{/omitType}}
+{{/yields}}

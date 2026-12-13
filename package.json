@@ -1,8 +1,8 @@
 {
     "name": "autodocstring-maintained",
     "displayName": "autoDocstring (Maintained) - Python Docstring Generator",
-    "description": "Python docstring generator: type \"\"\" under a def or class to get a Google, NumPy, Sphinx or Doxygen docstring. Maintained fork of autoDocstring: class, dataclass and module docstrings, Update Docstring, types from hints. Reads your autoDocstring settings.",
-    "version": "1.1.0",
+    "description": "Python docstring generator: type \"\"\" under a def or class to get a Google, NumPy, Sphinx, Epytext or Doxygen docstring. Maintained fork of autoDocstring: *args/**kwargs, class, dataclass and module docstrings, Jupyter notebooks, update on save, types from hints. Reads your autoDocstring settings.",
+    "version": "1.2.0",
     "publisher": "arvtekearn",
     "license": "MIT",
     "icon": "images/icon.png",
@@ -43,7 +43,13 @@
         "google docstring",
         "sphinx docstring",
         "pydocstyle",
-        "maintained"
+        "maintained",
+        "pydocstring",
+        "docblockr",
+        "generator",
+        "epytext",
+        "jupyter",
+        "kwargs"
     ],
     "galleryBanner": {},
     "engines": {
@@ -84,12 +90,12 @@
         "menus": {
             "editor/context": [
                 {
-                    "when": "resourceLangId == python",
+                    "when": "resourceLangId == python || editorLangId == python",
                     "command": "autoDocstringMaintained.generateDocstring",
                     "group": "1_modification"
                 },
                 {
-                    "when": "resourceLangId == python",
+                    "when": "resourceLangId == python || editorLangId == python",
                     "command": "autoDocstringMaintained.updateDocstring",
                     "group": "1_modification"
                 }
@@ -116,6 +122,8 @@
                         "docblockr",
                         "doxygen",
                         "doxygen-notypes",
+                        "epytext",
+                        "epytext-notypes",
                         "google",
                         "google-notypes",
                         "numpy",
@@ -166,6 +174,11 @@
                     "type": "boolean",
                     "default": false,
                     "description": "Add a blank line before the closing quotes when the docstring has sections (Args, Returns...), as pydocstyle D413 and some NumPy projects want."
+                },
+                "autoDocstring.updateDocstringsOnSave": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "On save, update the existing docstrings of the file to match their signatures, as Update Docstring does: new parameters added, removed ones dropped, your descriptions kept. Only docstrings that already have an Args/Parameters/Returns/Raises part are touched."
                 },
                 "autoDocstring.quoteStyle": {
                     "type": "string",

@@ -46,6 +46,8 @@ export class DocstringFactory {
             this.includeName,
             this.includeDescription,
             this.omitHintedTypes,
+            // #228: only templates that already say "optional" for defaults drop Optional[...] from the type.
+            /\boptional\b/.test(this.template.replace(/\{\{!.*?\}\}/gs, "")),
         );
 
         let docstring = Mustache.render(this.template, templateData);

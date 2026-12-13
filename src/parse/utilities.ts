@@ -15,7 +15,36 @@ export function getIndentation(line: string): string {
  * @param lines The lines to preprocess.
  */
 export function preprocessLines(lines: string[]): string[] {
-    return lines.map((line) => line.trim()).filter((line) => !line.startsWith("#"));
+    return lines.filter((line) => !line.trim().startsWith("#")).map((line) => joinableLine(line));
+}
+
+/**
+ * One line of a def/class header, ready to be joined with the others: trimmed, without a trailing
+ * `# comment` (#160: a comment after a parameter in a multi-line signature, even one holding a
+ * bracket, no longer hides the parameters) and without a `\` line continuation (#182).
+ */
+export function joinableLine(line: string): string {
+    return stripTrailingComment(line).trim().replace(/\\$/, "").trim();
+}
+
+/** Removes a trailing `# comment`, ignoring `#` inside string literals. */
+function stripTrailingComment(line: string): string {
+    let quote = "";
+    for (let i = 0; i < line.length; i++) {
+        const c = line[i];
+        if (quote) {
+            if (c === "\\") {
+                i++;
+            } else if (c === quote) {
+                quote = "";
+            }
+        } else if (c === '"' || c === "'") {
+            quote = c;
+        } else if (c === "#") {
+            return line.slice(0, i);
+        }
+    }
+    return line;
 }
 
 export function indentationOf(line: string): number {

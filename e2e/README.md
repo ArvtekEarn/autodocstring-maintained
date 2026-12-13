@@ -14,3 +14,9 @@
 - Result 12 Dec 2026 (VS Code web server latest stable, extension 1.1.0 .vsix): the same 4 pass; plus `e.py`
   (`def stats(values) -> Tuple[int, float]` returning `n, mean`) with `"docstringFormat": "numpy"` and
   `"blankLineAfterLastSection": true`: Returns lists `n : int` and `mean : float`, blank line before the closing quotes.
+- Result 13 Dec 2026 (VS Code web server 1.150 stable, extension 1.2.0 .vsix, `"updateDocstringsOnSave": true` in the
+  workspace settings): the 4 above pass (a.py now with `*args`/`**kw`, listed in signature order, untyped); `f.py`
+  (module strings before and after the def, `"""` typed at column 0, `*roles: str`, `ValueError` raised twice):
+  docstring generated (#253), `*roles (str)` (#171), one ValueError (#250); `s.py` edited and saved: `b` and Returns
+  added, "The a." kept, the summary-only `g` untouched (#179); `n.ipynb`: right-click in the code cell shows
+  Generate/Update Docstring and Generate writes the Google docstring in the cell (#180).

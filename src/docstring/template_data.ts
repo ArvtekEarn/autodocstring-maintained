@@ -28,6 +28,7 @@ export class TemplateData {
         includeName: boolean,
         includeExtendedSummary: boolean,
         omitHintedTypes = false,
+        templateSaysOptional = false,
     ) {
         this.name = docstringParts.name;
         this.decorators = docstringParts.decorators;
@@ -43,10 +44,18 @@ export class TemplateData {
         if (!guessTypes) {
             this.removeTypes();
         }
+        if (templateSaysOptional) {
+            this.dropRedundantOptional();
+        }
+        // #171: an unhinted *args / **kwargs is written without a type placeholder.
+        const untypedStars = new Set(this.args.filter((a) => a.var.startsWith("*") && a.type == undefined));
 
         this.escapeForSnippet();
         this.addDefaultTypePlaceholders("_type_");
         this.markOmittedTypes(omitHintedTypes);
+        for (const arg of untypedStars) {
+            arg.omitType = true;
+        }
     }
 
     public placeholder() {
@@ -138,6 +147,18 @@ export class TemplateData {
         }
     }
 
+    /**
+     * #228: the template already writes "optional" for a parameter with a default, so a type hint
+     * `Optional[str]`, `str | None` or `Union[str, None]` is written `str`, not `Optional[str], optional`.
+     */
+    private dropRedundantOptional(): void {
+        for (const kwarg of this.kwargs) {
+            if (kwarg.type != undefined) {
+                kwarg.type = withoutOptional(kwarg.type);
+            }
+        }
+    }
+
     /** `$`, `}` and `\` in names, types and defaults would break the snippet (e.g. a default of "${HOME}"). */
     private escapeForSnippet(): void {
         const esc = (s: string) => (s == undefined ? s : s.replace(/[\\$}]/g, "\\$&"));
@@ -212,4 +233,59 @@ export class TemplateData {
             yields.type = placeholder;
         }
     }
+}
+
+/** `Optional[X]` / `typing.Optional[X]` / `X | None` / `None | X` / `Union[X, None]` -> `X`; anything else unchanged. */
+export function withoutOptional(type: string): string {
+    const t = type.trim();
+    const opt = /^(?:typing\.)?Optional\[(.*)\]$/.exec(t);
+    if (opt != null && balanced(opt[1])) {
+        return opt[1].trim();
+    }
+    const union = /^(?:typing\.)?Union\[(.*)\]$/.exec(t);
+    const members = union != null && balanced(union[1]) ? splitTop(union[1], ",") : splitTop(t, "|");
+    if (members.length < 2) {
+        return type;
+    }
+    const rest = members.filter((m) => m !== "None");
+    if (rest.length !== members.length - 1) {
+        return type;
+    }
+    return union != null && rest.length > 1 ? `Union[${rest.join(", ")}]` : rest.join(" | ");
+}
+
+function balanced(text: string): boolean {
+    let depth = 0;
+    for (const c of text) {
+        depth += "[(".includes(c) ? 1 : "])".includes(c) ? -1 : 0;
+        if (depth < 0) {
+            return false;
+        }
+    }
+    return depth === 0;
+}
+
+function splitTop(text: string, sep: string): string[] {
+    const parts: string[] = [];
+    let depth = 0;
+    let quote = "";
+    let current = "";
+    for (const c of text) {
+        if (quote) {
+            quote = c === quote ? "" : quote;
+        } else if (c === '"' || c === "'") {
+            quote = c;
+        } else if ("[(".includes(c)) {
+            depth++;
+        } else if ("])".includes(c)) {
+            depth--;
+        } else if (c === sep && depth === 0) {
+            parts.push(current.trim());
+            current = "";
+            continue;
+        }
+        current += c;
+    }
+    parts.push(current.trim());
+    return parts;
 }

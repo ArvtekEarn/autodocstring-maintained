@@ -1,0 +1,20 @@
+{{! Epytext Docstring Template without Types (#93) }}
+{{summaryPlaceholder}}
+
+{{extendedSummaryPlaceholder}}
+
+{{#args}}
+@param {{var}}: {{descriptionPlaceholder}}
+{{/args}}
+{{#kwargs}}
+@param {{var}}: {{descriptionPlaceholder}}, defaults to {{&default}}
+{{/kwargs}}
+{{#exceptions}}
+@raise {{type}}: {{descriptionPlaceholder}}
+{{/exceptions}}
+{{#returns}}
+@return: {{descriptionPlaceholder}}
+{{/returns}}
+{{#yields}}
+@return: {{descriptionPlaceholder}}
+{{/yields}}

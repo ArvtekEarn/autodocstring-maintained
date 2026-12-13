@@ -1,4 +1,5 @@
 import { blankLine, indentationOf } from "./utilities";
+import { findHeaderAbove } from "./definition";
 
 export function docstringIsClosed(
     document: string,
@@ -32,6 +33,9 @@ function quotesCloseExistingDocstring(
         if (line.includes("def ") || line.includes("class ")) {
             break;
         }
+        if (line.trim().startsWith("#")) {
+            continue; // #253: quotes inside a comment line are not a docstring
+        }
 
         numberOfTripleQuotes += occurrences(line, quoteStyle);
     }
@@ -53,7 +57,13 @@ function quotesOpenExistingDocstring(
     quoteStyle: string,
 ): boolean {
     const linesAfterPosition = sliceFromPosition(lines, linePosition, charPosition);
-    const originalIndentation = indentationOf(lines[linePosition]);
+    // The body of the def/class is indented deeper than its header, even when the quotes are typed
+    // at column 0 on an empty line (#253).
+    const header = findHeaderAbove(lines, linePosition);
+    const originalIndentation = Math.max(
+        indentationOf(lines[linePosition]),
+        header == undefined ? 0 : indentationOf(lines[header.start]) + 1,
+    );
 
     // Need to check first line separately because indentation was sliced off
     if (linesAfterPosition[0].includes(quoteStyle)) {
@@ -61,6 +71,15 @@ function quotesOpenExistingDocstring(
     }
 
     for (const line of linesAfterPosition.slice(1)) {
+        // #253: a line indented less than the quotes ends the block first, so a module-level
+        // string further down ("""SQL...""") no longer looks like the end of a docstring; and a
+        // comment line holding quotes is skipped.
+        if (!blankLine(line) && indentationOf(line) < originalIndentation) {
+            return false;
+        }
+        if (line.trim().startsWith("#")) {
+            continue;
+        }
         const count = occurrences(line, quoteStyle);
         if (count > 0) {
             if (count % 2 === 0) {

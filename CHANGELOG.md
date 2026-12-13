@@ -1,5 +1,18 @@
 # Change Log
 
+## 1.2.0 - 2026-12-13 (maintained fork)
+
+-   `*args` and `**kwargs` are documented, with their type hints, in signature order ([#171](https://github.com/NilsJPWerner/autoDocstring/issues/171), [#70](https://github.com/NilsJPWerner/autoDocstring/issues/70))
+-   Jupyter notebook cells: Generate/Update Docstring from the right-click menu in `.ipynb` code cells ([#180](https://github.com/NilsJPWerner/autoDocstring/issues/180))
+-   New setting `updateDocstringsOnSave` (default off): structured docstrings follow their signature on save, descriptions kept ([#179](https://github.com/NilsJPWerner/autoDocstring/issues/179))
+-   New formats `epytext` and `epytext-notypes` ([#93](https://github.com/NilsJPWerner/autoDocstring/issues/93))
+-   No redundant `Optional[...]` next to "optional" for parameters with defaults ([#228](https://github.com/NilsJPWerner/autoDocstring/issues/228))
+-   Exceptions raised several times are listed once ([#250](https://github.com/NilsJPWerner/autoDocstring/issues/250))
+-   Signatures with `\` continuations ([#182](https://github.com/NilsJPWerner/autoDocstring/issues/182)) or comments after parameters ([#160](https://github.com/NilsJPWerner/autoDocstring/issues/160))
+-   `"""` + Enter no longer blocked by module-level triple-quoted strings below, or by quotes in comments ([#253](https://github.com/NilsJPWerner/autoDocstring/issues/253))
+-   Test for no trailing whitespace after the closing quotes ([#162](https://github.com/NilsJPWerner/autoDocstring/issues/162))
+-   README: troubleshooting section, issues link to this fork
+
 ## 1.1.0 - 2026-12 (maintained fork)
 
 -   NumPy formats: multiple return values listed one by one, named from `return a, b` and typed from a `Tuple[...]` hint; Update Docstring keeps their descriptions ([#62](https://github.com/NilsJPWerner/autoDocstring/issues/62))

@@ -80,6 +80,45 @@ exports.run = async function () {
         );
     });
 
+    await check("Generate Docstring in a Jupyter notebook cell (#180)", async () => {
+        const data = new vscode.NotebookData([
+            new vscode.NotebookCellData(vscode.NotebookCellKind.Code, "def area(w: float, h: float = 1.0) -> float:\n\n    return w * h\n", "python"),
+        ]);
+        const nb = await vscode.workspace.openNotebookDocument("jupyter-notebook", data);
+        await vscode.window.showNotebookDocument(nb);
+        const cell = nb.cellAt(0).document;
+        const ed = await vscode.window.showTextDocument(cell);
+        ed.selection = new vscode.Selection(1, 0, 1, 0);
+        await vscode.commands.executeCommand("autoDocstringMaintained.generateDocstring");
+        await waitFor(cell, "_summary_");
+        assert.strictEqual(
+            cell.getText(),
+            'def area(w: float, h: float = 1.0) -> float:\n    """_summary_\n\n    Args:\n        w (float): _description_\n        h (float, optional): _description_. Defaults to 1.0.\n\n    Returns:\n        float: _description_\n    """\n    return w * h\n',
+        );
+    });
+
+    await check("updateDocstringsOnSave updates docstrings when the file is saved (#179)", async () => {
+        const fs = require("fs");
+        const os = require("os");
+        const path = require("path");
+        const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "ads-")), "m.py");
+        fs.writeFileSync(file, 'def f(a, b: int = 2):\n    """Do f.\n\n    Args:\n        a: The a.\n    """\n    return a\n\n\ndef g(x):\n    """Summary only."""\n    return x\n');
+        await vscode.workspace.getConfiguration("autoDocstring").update("updateDocstringsOnSave", true, vscode.ConfigurationTarget.Global);
+        try {
+            const doc = await vscode.workspace.openTextDocument(file);
+            const ed = await vscode.window.showTextDocument(doc);
+            ed.options = { insertSpaces: true, tabSize: 4 };
+            await ed.edit((b) => b.insert(new vscode.Position(6, 12), " + 0"));
+            await doc.save();
+            assert.strictEqual(
+                fs.readFileSync(file, "utf8"),
+                'def f(a, b: int = 2):\n    """Do f.\n\n    Args:\n        a: The a.\n        b (int, optional): _description_. Defaults to 2.\n\n    Returns:\n        _type_: _description_\n    """\n    return a + 0\n\n\ndef g(x):\n    """Summary only."""\n    return x\n',
+            );
+        } finally {
+            await vscode.workspace.getConfiguration("autoDocstring").update("updateDocstringsOnSave", undefined, vscode.ConfigurationTarget.Global);
+        }
+    });
+
     console.log(results.join("\n"));
     if (results.some((r) => r.startsWith("FAIL"))) {
         throw new Error(results.join("\n"));
