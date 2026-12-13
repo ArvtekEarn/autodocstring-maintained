@@ -32,6 +32,8 @@ exports.run = async function () {
             results.push("PASS " + name);
         } catch (e) {
             results.push("FAIL " + name + ": " + e.message);
+            // GitHub annotation (readable without log access)
+            console.log("::error::FAIL " + name + ": " + JSON.stringify(e.message).slice(0, 900));
         }
         await close();
     };
