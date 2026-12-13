@@ -23,9 +23,9 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{border:1px solid 
 .cta a{display:inline-block;margin:4px 8px 4px 0;padding:8px 14px;border-radius:8px;background:var(--acc);color:#fff;text-decoration:none}
 blockquote{margin:0;padding:4px 14px;border-left:4px solid var(--bd);color:var(--mut)}
 footer{font-size:13px;color:var(--mut);border-top:1px solid var(--bd);margin-top:40px;padding-top:12px;padding-bottom:30px}
-</style><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Update an existing Python docstring after changing parameters (VS Code)", "description": "Changed a function's parameters? Run Update Docstring: new parameters are added, removed ones dropped, your summary, descriptions, Returns and Examples kept. autoDocstring (Maintained) for VS Code.", "url": "https://arvtekearn.github.io/autodocstring-maintained/update-docstring/", "dateModified": "2026-12-09"}</script>
+</style><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Update an existing Python docstring after changing parameters (VS Code)", "description": "Changed a function's parameters? Run Update Docstring: new parameters are added, removed ones dropped, your summary, descriptions, Returns and Examples kept. autoDocstring (Maintained) for VS Code.", "url": "https://arvtekearn.github.io/autodocstring-maintained/update-docstring/", "dateModified": "2026-12-13"}</script>
 </head><body>
-<header><a class="brand" href="https://arvtekearn.github.io/autodocstring-maintained/">autoDocstring (Maintained)</a><nav><a href="https://arvtekearn.github.io/autodocstring-maintained/">Home</a><a href="https://arvtekearn.github.io/autodocstring-maintained/autodocstring-alternative/">Why a fork</a><a href="https://arvtekearn.github.io/autodocstring-maintained/update-docstring/">Update docstring</a><a href="https://arvtekearn.github.io/autodocstring-maintained/class-docstring-init-args/">Class docstring</a><a href="https://arvtekearn.github.io/autodocstring-maintained/dataclass-docstring/">Dataclasses</a><a href="https://arvtekearn.github.io/autodocstring-maintained/type-hints/">Type hints</a><a href="https://arvtekearn.github.io/autodocstring-maintained/module-docstring/">Module docstring</a><a href="https://arvtekearn.github.io/autodocstring-maintained/docstring-not-generated/">Not generated?</a><a href="https://arvtekearn.github.io/autodocstring-maintained/settings-migration/">Migration</a><a href="https://arvtekearn.github.io/autodocstring-maintained/faq/">FAQ</a></nav></header>
+<header><a class="brand" href="https://arvtekearn.github.io/autodocstring-maintained/">autoDocstring (Maintained)</a><nav><a href="https://arvtekearn.github.io/autodocstring-maintained/">Home</a><a href="https://arvtekearn.github.io/autodocstring-maintained/autodocstring-alternative/">Why a fork</a><a href="https://arvtekearn.github.io/autodocstring-maintained/update-docstring/">Update docstring</a><a href="https://arvtekearn.github.io/autodocstring-maintained/class-docstring-init-args/">Class docstring</a><a href="https://arvtekearn.github.io/autodocstring-maintained/dataclass-docstring/">Dataclasses</a><a href="https://arvtekearn.github.io/autodocstring-maintained/type-hints/">Type hints</a><a href="https://arvtekearn.github.io/autodocstring-maintained/module-docstring/">Module docstring</a><a href="https://arvtekearn.github.io/autodocstring-maintained/docstring-not-generated/">Not generated?</a><a href="https://arvtekearn.github.io/autodocstring-maintained/numpy-docstring/">NumPy</a><a href="https://arvtekearn.github.io/autodocstring-maintained/args-kwargs-docstring/">*args/**kwargs</a><a href="https://arvtekearn.github.io/autodocstring-maintained/jupyter-notebook-docstring/">Notebooks</a><a href="https://arvtekearn.github.io/autodocstring-maintained/epytext-docstring/">Epytext</a><a href="https://arvtekearn.github.io/autodocstring-maintained/settings-migration/">Migration</a><a href="https://arvtekearn.github.io/autodocstring-maintained/faq/">FAQ</a></nav></header>
 <main>
 
 <h1>Update a docstring after the signature changed</h1>
@@ -52,8 +52,13 @@ wrote. The fork adds a command:</p>
         DataFrame: The resampled frame.
     """</code></pre>
 <p>Above: <code>how</code> and <code>tz</code> were added to the signature; Update Docstring added them and kept the
-rest. Works with every format (Google, NumPy, Sphinx, Doxygen, DocBlockr, PEP 257). Not automatic on save
-(<a href="https://github.com/NilsJPWerner/autoDocstring/issues/179">#179</a>): you run it when you want.</p>
+rest. Works with every format (Google, NumPy, Sphinx, Epytext, Doxygen, DocBlockr, PEP 257).</p>
+<h2>On save (1.2)</h2>
+<blockquote>&ldquo;Regenerate Existing Docstrings on Save&rdquo; (<a href="https://github.com/NilsJPWerner/autoDocstring/issues/179">#179</a>)</blockquote>
+<pre><code>"autoDocstring.updateDocstringsOnSave": true</code></pre>
+<p>Off by default. When on, saving a Python file updates every docstring of the file that already has an
+Args/Parameters/Returns/Raises part, the same way as the command. Summary-only docstrings
+(<code>"""Return the total."""</code>) are left alone, and a second save changes nothing.</p>
 
 <h2>Install</h2>
 <ul>
@@ -70,7 +75,7 @@ both act on the same keystroke. The fork offers to show it to you once. Your set
 
 <p class="help"><strong>Something not working?</strong> Open an issue on <a href="https://github.com/ArvtekEarn/autodocstring-maintained/issues/new">GitHub</a> with a code sample and your settings: it gets read and answered.</p>
 </main>
-<footer>MIT. Fork of autoDocstring &copy; Nils Werner. Not affiliated with Microsoft or the original authors. Updated 2026-12-09.
+<footer>MIT. Fork of autoDocstring &copy; Nils Werner. Not affiliated with Microsoft or the original authors. Updated 2026-12-13.
 <a href="https://github.com/ArvtekEarn/autodocstring-maintained">Source</a> &middot; <a href="https://marketplace.visualstudio.com/items?itemName=arvtekearn.autodocstring-maintained">Marketplace</a> &middot; <a href="https://open-vsx.org/extension/arvtekearn/autodocstring-maintained">Open VSX</a>
 &middot; Other maintained forks: <a href="https://arvtekearn.github.io/doxygen-comments-maintained/">Doxygen Comment Generator (Maintained)</a> &middot; <a href="https://arvtekearn.github.io/import-cost-maintained/">Import Cost (Maintained)</a> &middot; <a href="https://arvtekearn.github.io/bash-debug-maintained/">Bash Debug (Maintained)</a> &middot; <a href="https://arvtekearn.github.io/codemetrics-maintained/">CodeMetrics (Maintained)</a></footer>
 </body></html>
