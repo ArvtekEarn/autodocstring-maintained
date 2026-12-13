@@ -1,8 +1,8 @@
 {
     "name": "autodocstring-maintained",
     "displayName": "autoDocstring (Maintained) - Python Docstring Generator",
-    "description": "Python docstring generator: type \"\"\" under a def or class to get a Google, NumPy, Sphinx, Epytext or Doxygen docstring. Maintained fork of autoDocstring: *args/**kwargs, class, dataclass and module docstrings, Jupyter notebooks, update on save, types from hints. Reads your autoDocstring settings.",
-    "version": "1.2.0",
+    "description": "Python docstring generator: type \"\"\" under a def or class to get a Google, NumPy, Sphinx, Epytext or Doxygen docstring. Maintained fork of autoDocstring that also updates docstrings after a signature change (Update Docstring / update on save): *args/**kwargs, class, dataclass and module docstrings, Jupyter notebooks, update on save, types from hints. Reads your autoDocstring settings.",
+    "version": "1.2.1",
     "publisher": "arvtekearn",
     "license": "MIT",
     "icon": "images/icon.png",

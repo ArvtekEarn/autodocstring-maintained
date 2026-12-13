@@ -1,5 +1,9 @@
 # Change Log
 
+## 1.2.1 - 2026-12-13 (maintained fork)
+
+-   Listing: README and description say that docstrings are updated after a signature change (Update Docstring / `updateDocstringsOnSave`). No code change.
+
 ## 1.2.0 - 2026-12-13 (maintained fork)
 
 -   `*args` and `**kwargs` are documented, with their type hints, in signature order ([#171](https://github.com/NilsJPWerner/autoDocstring/issues/171), [#70](https://github.com/NilsJPWerner/autoDocstring/issues/70))

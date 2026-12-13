@@ -2,7 +2,7 @@
 
 Type `"""` and press Enter under a `def` or `class` (or at the top of a file): get a docstring in the Google,
 NumPy, Sphinx, Epytext, Doxygen, DocBlockr or PEP 257 format, with parameters, types, defaults, raised exceptions and returns.
-Works in `.py` files and in Jupyter notebook cells; can keep docstrings in step with signatures on save.
+Works in `.py` files and in Jupyter notebook cells. **Updates docstrings after a signature change** (Update Docstring / update on save): new parameters added, removed ones dropped, your descriptions kept.
 
 **Docs and migration guide:** https://arvtekearn.github.io/autodocstring-maintained/ (moving from the original, settings, fixes, FAQ).
 
