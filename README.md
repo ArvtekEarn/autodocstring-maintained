@@ -184,6 +184,10 @@ The source code of this fork is on [GitHub](https://github.com/ArvtekEarn/autodo
 -   To contribute, fork the project and open a pull request against `main`, with a test for the fix.
 -   There is no official contribution guide or code of conduct yet, but please follow the standard open source norms and be respectful in any comments you make.
 
+## Support
+
+Free and open source, and it stays free. If it saves you time, you can [chip in what you like](https://arvtek.gumroad.com/l/support) (pay what you want): it pays for the fixes and for testing each new VS Code release.
+
 ## License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details

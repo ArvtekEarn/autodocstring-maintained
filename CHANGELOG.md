@@ -1,5 +1,9 @@
 # Change Log
 
+## 1.2.2 (2026-12-15)
+
+- The Sponsor link (VS Code Extensions view, Marketplace, Open VSX) and the README point to a pay-what-you-want support page: https://arvtek.gumroad.com/l/support. No code change.
+
 ## 1.2.1 - 2026-12-13 (maintained fork)
 
 -   Listing: README and description say that docstrings are updated after a signature change (Update Docstring / `updateDocstringsOnSave`). No code change.
