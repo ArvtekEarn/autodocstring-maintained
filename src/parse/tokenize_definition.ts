@@ -1,3 +1,5 @@
+import { splitParameter } from "./utilities";
+
 export function tokenizeDefinition(functionDefinition: string): string[] {
     const split = splitDefinition(functionDefinition);
     if (split == undefined) {
@@ -62,16 +64,24 @@ function splitDefinition(definition: string): { parameters: string; returns?: st
     };
 }
 
+/** One parameter: `arg` without its top-level spaces, `spaced` with them. */
+interface Token {
+    arg: string;
+    spaced: string;
+}
+
 function tokenizeParameterString(parameterString: string): string[] {
     const stack: string[] = [];
-    const parameters: string[] = [];
+    const parameters: Token[] = [];
     let arg = "";
+    let spaced = ""; // same text, with the top-level spaces that a default value needs (#286)
 
     let position = parameterString.length - 1;
 
     while (position >= 0) {
         const top = stack[stack.length - 1];
         let char = parameterString.charAt(position);
+        const original = char;
 
         /* todo
             '<' char,
@@ -80,8 +90,9 @@ function tokenizeParameterString(parameterString: string): string[] {
         switch (true) {
             // 1. Check for top level comma and push arg to array
             case char === "," && stack.length === 0:
-                parameters.unshift(arg);
+                parameters.unshift({ arg, spaced });
                 arg = "";
+                spaced = "";
                 position -= 1;
                 continue;
 
@@ -126,6 +137,7 @@ function tokenizeParameterString(parameterString: string): string[] {
             case char === " " && stack.length === 0:
             case char === "\n" && stack.length === 0:
             case char === "\t" && stack.length === 0:
+                spaced = " " + spaced.trimStart();
                 position -= 1;
                 continue;
 
@@ -137,12 +149,51 @@ function tokenizeParameterString(parameterString: string): string[] {
         }
 
         arg = char + arg;
+        spaced = original + spaced;
         position -= 1;
     }
 
     if (arg.length > 0) {
-        parameters.unshift(arg);
+        parameters.unshift({ arg, spaced });
     }
 
-    return parameters;
+    return joinLambdas(parameters).map(withSpacedDefault);
+}
+
+/** #286: keeps the spaces of a default value: `"a" if x else "b"`, not `"a"ifxelse"b"`. */
+function withSpacedDefault({ arg, spaced }: Token): string {
+    const compact = splitParameter(arg);
+    const original = splitParameter(spaced);
+    if (!compact?.default || !original?.default) {
+        return arg;
+    }
+    return arg.slice(0, arg.length - compact.default.length) + original.default;
+}
+
+/** The commas between the parameters of a `lambda` default do not separate the function's parameters. */
+function joinLambdas(tokens: Token[]): Token[] {
+    const joined: Token[] = [];
+    for (const token of tokens) {
+        const last = joined[joined.length - 1];
+        if (last != undefined && endsInsideLambda(splitParameter(last.spaced)?.default)) {
+            last.arg += `,${token.arg}`;
+            last.spaced += `,${token.spaced}`;
+        } else {
+            joined.push(token);
+        }
+    }
+    return joined;
+}
+
+/** True for `lambda x`: a top-level lambda whose `:` has not come yet. */
+function endsInsideLambda(value: string | undefined): boolean {
+    if (value == undefined) {
+        return false;
+    }
+    let text = value.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, "");
+    for (let before = ""; before !== text; ) {
+        before = text;
+        text = text.replace(/\([^()[\]{}]*\)|\[[^()[\]{}]*\]|\{[^()[\]{}]*\}/g, "");
+    }
+    return /(?<![\w.])lambda(?!\w)[^:]*$/.test(text);
 }

@@ -734,3 +734,37 @@ describe("1.2.0: no trailing whitespace after the closing quotes (#162)", () => 
         }
     });
 });
+
+describe("1.2.2", () => {
+    const google = (signature: string, body = "pass") =>
+        gen(`def f(${signature}):\n    \n    ${body}\n`, 1, opts("google"));
+
+    it("#286: keeps the spaces of a conditional default", () => {
+        const out = google('name: str = "John" if is_admin else "Jamy", b=not X');
+        expect(out).to.contain('name (str, optional): _description_. Defaults to "John" if is_admin else "Jamy".');
+        expect(out).to.contain("Defaults to not X.");
+    });
+
+    it("the parameters of a lambda default are not parameters of the function", () => {
+        const out = google("a, key=lambda x, y=(1, 2), *z: x, n: int=3");
+        expect(out).to.contain("key (function, optional): _description_. Defaults to lambda x, y=(1, 2), *z: x.");
+        expect(out).to.contain("n (int, optional): _description_. Defaults to 3.");
+        expect(out).to.not.match(/^ +(\*z|y|x)\b/m);
+        expect(google("a=lambda: 0, b=1")).to.contain("b (int, optional)");
+        expect(google('a=" lambda x", b=1')).to.contain("b (int, optional)");
+        expect(google("a=(lambda x: x), b=1")).to.contain("b (int, optional)");
+    });
+
+    it("#278: names and strings holding 'yield' or 'return' add no section", () => {
+        for (const body of ["strength_yield = 5", "preturn = 5", "obj.yield_ = 1", "x = 'please return it'", "log(f\"will yield {n} rows\")"]) {
+            expect(google("a", body), body).to.not.match(/Returns:|Yields:/);
+        }
+        expect(google("a", "if a: return 1")).to.contain("Returns:");
+        expect(google("a", "return 'x'")).to.contain("Returns:");
+        expect(google("a", "return [1]")).to.contain("Returns:");
+        expect(google("a", "x = yield a")).to.contain("Yields:");
+        expect(google("a", "x = (yield 'b')")).to.contain("Yields:");
+        expect(google("a", "yield from a")).to.contain("Yields:");
+        expect(google("a", "return (\n        1\n    )")).to.contain("Returns:");
+    });
+});

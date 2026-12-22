@@ -1,5 +1,12 @@
 # Change Log
 
+## 1.2.2 - 2026-12-22 (maintained fork)
+
+-   A default value keeps its spaces: `"John" if is_admin else "Jamy"`, not `"John"ifis_adminelse"Jamy"` ([#286](https://github.com/NilsJPWerner/autoDocstring/issues/286))
+-   A `lambda x, y: ...` default no longer adds its own parameters to the docstring, and is typed as a function
+-   No false Returns/Yields section from a variable such as `strength_yield` or from a string that contains "return" or "yield" ([#278](https://github.com/NilsJPWerner/autoDocstring/issues/278))
+-   README: checking docstrings in CI with docdrift
+
 ## 1.2.1 - 2026-12-13 (maintained fork)
 
 -   Listing: README and description say that docstrings are updated after a signature change (Update Docstring / `updateDocstringsOnSave`). No code change.

@@ -112,7 +112,7 @@ function parseReturn(parameters: string[], body: string[]): Returns {
     const returnType = parseReturnFromDefinition(parameters);
 
     if (returnType == null || isIterator(returnType.type)) {
-        const fromBody = parseFromBody(body, /return /) as Returns;
+        const fromBody = parseFromBody(body, "return") as Returns;
         if (fromBody != undefined) {
             const names = returnedNames(body);
             if (names != undefined) {
@@ -206,7 +206,7 @@ function parseYields(parameters: string[], body: string[]): Yields {
 
     // To account for functions that yield but don't have a yield signature
     const yieldType = returnType ? returnType.type : undefined;
-    const yieldInBody = parseFromBody(body, /yield /);
+    const yieldInBody = parseFromBody(body, "yield");
 
     if (yieldInBody != null && yieldType != undefined) {
         yieldInBody.type = `Iterator[${yieldType}]`;
@@ -271,9 +271,11 @@ export function inArray<type>(item: type, array: type[]) {
     return array.some((x) => item === x);
 }
 
-function parseFromBody(body: string[], pattern: RegExp): Returns | Yields {
+/** #278: only the keyword counts, not `strength_yield = 5` or a string that says "return ...". */
+function parseFromBody(body: string[], keyword: "return" | "yield"): Returns | Yields {
+    const pattern = new RegExp(`(?<![\\p{L}\\p{N}_.])${keyword}\\s+[^\\s=:,)\\]}]`, "u");
     for (const line of body) {
-        const match = line.match(pattern);
+        const match = line.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, '""').match(pattern);
 
         if (match == null) {
             continue;

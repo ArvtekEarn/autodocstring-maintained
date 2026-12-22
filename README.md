@@ -72,6 +72,15 @@ for a module docstring.
 -   Command: `autoDocstring: Generate Docstring`, right click menu: `Generate Docstring`
 -   Update an existing docstring: `autoDocstring: Update Docstring (keep descriptions)`, `ctrl+shift+alt+2`
 
+## Keep docstrings true in CI
+
+This extension writes and updates docstrings in the editor. [docdrift](https://github.com/marketplace/actions/docstring-drift-fix),
+by the same maintainers, checks them in pull requests: it reports docstrings whose Args, Returns or Raises no longer match
+the signature, only in the functions the pull request changed, and can fix them (Google, NumPy, Sphinx).
+Use it as a GitHub Action, or on the command line with `pip install docstring-drift` ([PyPI](https://pypi.org/project/docstring-drift/)).
+
+A paid add-on for whole-workspace work is being considered, not built: [see what it would do and say if you would pay for it](https://arvtekearn.github.io/autodocstring-maintained/pro/).
+
 ## Extension Settings
 
 This extension contributes the following settings:
