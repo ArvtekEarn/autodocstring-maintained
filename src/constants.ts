@@ -10,3 +10,6 @@ export const updateDocstringCommand = "autoDocstringMaintained.updateDocstring";
 /** The original extension's command id: also registered when the original is not installed. */
 export const legacyGenerateDocstringCommand = "autoDocstring.generateDocstring";
 export const originalExtensionId = "njpwerner.autodocstring";
+export const proInterestCommand = "autoDocstringMaintained.proInterest";
+/** Page about the planned Pro add-on (not built, not on sale). `from=ext` lets the page tell these visits from README ones. */
+export const proInterestUrl = "https://arvtekearn.github.io/autodocstring-maintained/pro/?from=ext";

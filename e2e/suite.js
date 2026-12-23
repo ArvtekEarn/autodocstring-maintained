@@ -71,6 +71,11 @@ exports.run = async function () {
         assert.strictEqual(doc.getText(), '#!/usr/bin/env python3\n"""_summary_\n"""\nimport os\n');
     });
 
+    await check("the planned Pro command is registered", async () => {
+        const commands = await vscode.commands.getCommands(true);
+        assert.ok(commands.includes("autoDocstringMaintained.proInterest"));
+    });
+
     await check("Update Docstring keeps descriptions", async () => {
         const { doc, ed } = await open('def changed(a: int, b: str) -> int:\n    """Add things.\n\n    Args:\n        a (int): The first value.\n        old (str): Removed.\n    """\n    return a\n');
         ed.selection = new vscode.Selection(0, 0, 0, 0);

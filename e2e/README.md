@@ -20,3 +20,7 @@
   docstring generated (#253), `*roles (str)` (#171), one ValueError (#250); `s.py` edited and saved: `b` and Returns
   added, "The a." kept, the summary-only `g` untouched (#179); `n.ipynb`: right-click in the code cell shows
   Generate/Update Docstring and Generate writes the Google docstring in the cell (#180).
+- `web_pro.py` (1.2.3, same server setup, `b.py` only): no pop-up after a generated docstring, and the palette command
+  "Document a Whole Project (Pro, planned)" opens `/pro/?from=ext` (request blocked, so nothing is counted).
+- Result 23 Dec 2026 (VS Code web server latest stable, extension 1.2.3 .vsix): all 7 files of `web.py` as on 13 Dec, `web_pro.py`
+  3 of 3. With 2 GB of memory run one server and one browser at a time, with `"chat.disableAIFeatures": true`.

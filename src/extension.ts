@@ -8,6 +8,8 @@ import {
     extensionID,
     legacyGenerateDocstringCommand,
     originalExtensionId,
+    proInterestCommand,
+    proInterestUrl,
     updateDocstringCommand,
 } from "./constants";
 import { getStackTrace } from "./telemetry";
@@ -35,6 +37,8 @@ export function activate(context: vs.ExtensionContext): void {
     context.subscriptions.push(
         vs.commands.registerCommand(generateDocstringCommand, generate),
         vs.commands.registerCommand(updateDocstringCommand, () => run((a) => a.updateDocstring())),
+        // Only opens the page in the browser, and only when the user runs the command.
+        vs.commands.registerCommand(proInterestCommand, () => vs.env.openExternal(vs.Uri.parse(proInterestUrl))),
     );
     // Keep keybindings made for the original command id working, unless the original is installed.
     if (vs.extensions.getExtension(originalExtensionId) == undefined) {

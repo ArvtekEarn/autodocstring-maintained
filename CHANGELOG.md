@@ -1,5 +1,10 @@
 # Change Log
 
+## 1.2.3 - 2026-12-23 (maintained fork)
+
+-   New command in the palette: `autoDocstring: Document a Whole Project (Pro, planned): tell us if you want it`. The feature does not exist yet: the command opens [a web page](https://arvtekearn.github.io/autodocstring-maintained/pro/) that describes it and asks if you would pay for it. The page keeps anonymous totals of visits and clicks
+-   The extension itself still sends nothing: no telemetry, no network call, and no pop-up about this. The page opens only when you run the command
+
 ## 1.2.2 - 2026-12-22 (maintained fork)
 
 -   A default value keeps its spaces: `"John" if is_admin else "Jamy"`, not `"John"ifis_adminelse"Jamy"` ([#286](https://github.com/NilsJPWerner/autoDocstring/issues/286))
