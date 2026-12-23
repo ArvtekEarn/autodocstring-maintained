@@ -199,4 +199,4 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ---
 
-Built with AI coding agents; every release is reviewed and approved by the maintainer.
+Built with AI coding agents.
