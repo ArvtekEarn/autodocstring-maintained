@@ -52,7 +52,8 @@ The free extension stays free and keeps everything it does today.</p>
 </div>
 <p id="thanks" role="status"></p>
 <noscript><p>The two buttons need JavaScript.</p></noscript>
-<p><small>A click adds 1 to an anonymous public total, and so does opening this page (counter:
+<p><small>A click adds 1 to an anonymous public total, and so does opening this page (visits from the VS Code command are
+also totalled apart; counter:
 <a href="https://abacus.jasoncameron.dev/">Abacus</a>). No cookie, no account, no email, and clicking commits you to nothing.</small></p>
 <h2>Available today, free</h2>
 <ul>
@@ -66,6 +67,8 @@ requests that docstrings still match the functions you changed.</li>
   function hit(key){return fetch(ns+key+test,{credentials:'omit',cache:'no-store',keepalive:true,referrerPolicy:'no-referrer'})
     .then(function(r){if(!r.ok)throw new Error(r.status);});}
   hit('autodocstring-pro').catch(function(){});
+  // also counted apart when the VS Code extension's command opened the page
+  if(/[?&]from(=|%3D)ext\b/i.test(location.search)) hit('autodocstring-pro-from-ext').catch(function(){});
   var box=document.getElementById('vote'), out=document.getElementById('thanks');
   box.hidden=false;
   box.addEventListener('click',function(e){
